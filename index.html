@@ -481,6 +481,7 @@ quiz(){return ""},
 lupon(){return ""},
 subukan(){const q=QB&&QB.quiz;return `<h1>🎮 Subukan Mo</h1><p class="date" style="text-align:center">Subukan ang iyong kaalaman at magpahinga sandali.</p><div class="grid" style="margin-top:14px">
 <a class="card" href="#/quiz"><h3>🎯 Quiz ng Linggo</h3><p>${q?esc(q.title):"Sagutin ang mga tanong tungkol sa Katarungang Pambarangay at pumasok sa Top 10."}</p></a>
+<a class="card" href="#/lupon"><h3>🏆 LuponConnect Challenge</h3><p>Bukas sa lahat ng may passkey! 10 tanong, may oras. Kunin ang passkey sa Lupon.</p></a>
 <a class="card" href="#/tagapamayapa"><h3>🧩 Ikaw ang Tagapamayapa</h3><p>Maging Lupon! Basahin ang eksena ng alitan at piliin ang tamang hakbang.</p></a>
 <a class="card" href="#/pahingahan"><h3>🌿 Pahingahan</h3><p>Maglaro ng chess laban sa computer (Easy at Hard) at mangolekta ng puntos, badge, at ranggo sa leaderboard.</p></a></div>`},
 tagapamayapa(){return ""},
@@ -493,7 +494,7 @@ privacy(){return `<h1>🔒 Privacy Notice</h1><p class="date">Alinsunod sa Data 
 <ul>
 <li><b>Quiz at laro (Ikaw ang Tagapamayapa) para sa publiko:</b> palayaw, Purok o barangay, kategorya (optional), puntos, bilang ng tamang sagot, oras ng pagsagot, at kung nakapasa sa laro. Ginagamit ito para sa ranggo, Top 10, talaan ng mga nakapasa, at Mga Kampeon ng Buwan. <i>Makikita ng publiko ang palayaw, Purok o barangay, puntos, at kung nakapasa.</i></li>
 <li><b>Chess leaderboard (kung pipiliin ninyo):</b> palayaw, Purok o barangay, resulta ng laro, bilang ng galaw, at puntos. Isinusumite lamang ito kapag pinili ninyo. <i>Makikita ng publiko ang palayaw, Purok o barangay, at puntos.</i></li>
-<li><b>Quiz ng mga miyembro ng Lupon:</b> pangalan, barangay, at puntos. Makikita ito ng mga may passkey at ng mga awtorisadong staff.</li>
+<li><b>LuponConnect Challenge (may passkey):</b> pangalan, barangay, at puntos. Makikita ito ng mga may passkey at ng mga awtorisadong staff.</li>
 <li><b>Message box:</b> pangalan (optional), email, at ang inyong mensahe. Gagamitin lamang ito para tumugon sa inyo, at makikita lamang ng mga awtorisadong staff ng Lupon.</li>
 <li><b>Staff ng Lupon:</b> pangalan, email, at tungkulin ng mga may login sa admin, para mapamahalaan ang laman ng portal.</li>
 <li><b>Bilang ng bumisita at Like:</b> binibilang lamang. Walang pangalan o personal na impormasyon na nakakabit dito.</li>
@@ -571,7 +572,7 @@ function startTimer(){
   },100);
 }
 const pahLink='<p style="text-align:center;margin-top:10px">♟️ <a href="#/pahingahan">Pahingahan: Chess (Easy at Hard)</a></p>';
-const lupLink='<p style="text-align:center;margin-top:18px"><a href="#/lupon">🔒 Para sa mga miyembro ng Lupon (kailangan ng passkey)</a></p>'+pahLink;
+const lupLink=pahLink; // Lupon link removed here; the Challenge is now a card in Subukan Mo
 function quizIntro(){
   const q=QB&&QB.quiz,done=q&&lsGet("lc_quiz_done")===q.start;
   let prof={};try{prof=JSON.parse(lsGet("lc_quiz_prof")||"{}")}catch(e){}
@@ -595,10 +596,11 @@ function quizPlay(){
   <div class="card"><h3>${esc(q.question)}</h3><div class="qopts">${q.options.map((o,i)=>`<button class="qopt" data-i="${i}">${"ABCD"[i]}. ${esc(o)}</button>`).join("")}</div></div>`;
 }
 function quizFb(){
-  const q=QS.q,f=QS.fb;
+  const q=QS.q,f=QS.fb,hide=!!QS.hide; // QS.hide comes from the quiz's "Itago ang tamang sagot" setting in admin
   const verdict=f.choice==null?"⏰ Naubos ang oras!":(f.correct?"✅ Tama! +"+f.points+" puntos":"❌ Mali po.");
-  return (QS.mode==="case"?caseHead():"")+qHead()+`<div class="card"><h3>${esc(q.question)}</h3><div class="qopts">${q.options.map((o,i)=>`<button class="qopt${i===f.correct_index?" good":(i===f.choice?" bad":"")}" disabled>${"ABCD"[i]}. ${esc(o)}</button>`).join("")}</div></div>
-  <div class="card"><b>${verdict}</b>${f.explanation?`<p style="margin-top:8px">${esc(f.explanation)}</p>`:""}${f.article?`<p><a href="${esc(location.pathname)}#/alamin/${esc(f.article)}" target="_blank" rel="noopener">📚 Basahin pa sa Ating Alamin</a></p>`:""}
+  const cls=i=>i===f.choice?(f.correct?" good":" bad"):(!hide&&i===f.correct_index?" good":"");
+  return (QS.mode==="case"?caseHead():"")+qHead()+`<div class="card"><h3>${esc(q.question)}</h3><div class="qopts">${q.options.map((o,i)=>`<button class="qopt${cls(i)}" disabled>${"ABCD"[i]}. ${esc(o)}</button>`).join("")}</div></div>
+  <div class="card"><b>${verdict}</b>${!hide&&f.explanation?`<p style="margin-top:8px">${esc(f.explanation)}</p>`:""}${f.article?`<p><a href="${esc(location.pathname)}#/alamin/${esc(f.article)}" target="_blank" rel="noopener">📚 Basahin pa sa Ating Alamin</a></p>`:""}
   <p style="margin-top:12px"><button class="btn" id="qNext" style="border:0;cursor:pointer">${f.finished?"Tingnan ang resulta →":"Susunod →"}</button></p></div>`;
 }
 function quizResult(){
@@ -609,17 +611,17 @@ function quizResult(){
 }
 function lupIntro(){
   let prof={};try{prof=JSON.parse(lsGet("lc_lupon_prof")||"{}")}catch(e){}
-  return `<h1>🔒 Quiz ng mga Miyembro ng Lupon</h1><div class="card"><p>Para ito sa mga miyembro ng Lupong Tagapamayapa. Kailangan ang <b>passkey</b> na ibinigay ng Lupon. 10 tanong · ${LIM} segundo bawat tanong · parehong sistema ng puntos: 100 sa bawat tama at dagdag para sa bilis.</p></div>
+  return `<h1>🏆 LuponConnect Challenge</h1><div class="card"><p>Bukas ito sa lahat ng may <b>passkey</b> na ibinigay ng Lupon. 10 tanong · ${LIM} segundo bawat tanong · parehong sistema ng puntos: 100 sa bawat tama at dagdag para sa bilis.</p></div>
   <div class="card qform"><label for="lKey">Passkey</label><input id="lKey" autocomplete="off" autocapitalize="off" spellcheck="false">
   <label for="lName">Pangalan</label><input id="lName" maxlength="40" autocomplete="name" value="${esc(prof.name||"")}">
   <label for="lPlace">Barangay</label><input id="lPlace" maxlength="40" value="${esc(prof.place||"Barangay Anos")}">
   <p class="mnote">Ang inyong pangalan at puntos ay makikita ng mga may passkey. Kung naputol ang laro, ilagay ang parehong pangalan para magpatuloy. <a href="#/privacy">Privacy Notice</a></p>
   <p><button class="btn" id="lGo" style="border:0;cursor:pointer">▶ Simulan ang Quiz</button> <span id="qMsg" class="qmsg"></span></p></div>
-  <p style="text-align:center;margin-top:12px"><a href="#/quiz">← Bumalik sa Quiz para sa Publiko</a></p>`;
+  <p style="text-align:center;margin-top:12px"><a href="#/subukan">← Bumalik sa Subukan Mo</a></p>`;
 }
 function lupResult(){
   return `<h1>🎉 Tapos na!</h1><div class="card qres"><div class="big">${esc(QS.points)}</div><p>puntos · ${esc(QS.correct)} sa ${esc(QS.total)} ang tama</p><p>Salamat, <b>${esc(QS.nick)}</b>!</p></div>`
-   +boardHTML(QS.pboard,QS.nick,"🏅 Resulta ng mga Miyembro")+`<p style="text-align:center;margin-top:12px"><a class="btn" href="#/">Bumalik sa Home</a></p>`;
+   +boardHTML(QS.pboard,QS.nick,"🏅 Resulta ng Challenge")+`<p style="text-align:center;margin-top:12px"><a class="btn" href="#/">Bumalik sa Home</a></p>`;
 }
 async function lupStart(){
   const $=id=>document.getElementById(id),msg=$("qMsg"),key=$("lKey").value.trim(),name=$("lName").value.trim(),place=$("lPlace").value.trim();
@@ -670,6 +672,7 @@ async function quizStart(){
   loadQuestion();
 }
 async function loadQuestion(){
+  if(QS.hide===undefined){try{const r=await sb.rpc("quiz_hide_answers",{p_attempt:String(QS.attempt)});QS.hide=!r.error&&r.data===true}catch(e){QS.hide=false}}
   const {data,error}=await sb.rpc("quiz_question",{p_attempt:QS.attempt,p_pos:QS.pos});
   if(error||!data||data.error)return quizFail("Hindi makuha ang tanong. Pakisubukan ulit.");
   QS.q=data;QS.step="play";QS.busy=false;

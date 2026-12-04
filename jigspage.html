@@ -148,7 +148,7 @@ async function quizAdmin(){
  const {data,error}=await sb.from("quizzes").select("*").order("start_date",{ascending:false});
  if(error)return $("#panel").innerHTML=`<div class="msg err">${esc(error.message)}<br>Naitakbo mo na ba ang supabase-quiz.sql?</div>`;
  const rows=data||[];
- $("#panel").innerHTML=`<p><button class="btn" id="qnew">+ New weekly quiz</button> <button class="btn s" id="qnewp">+ New Lupon quiz (passkey)</button> <button class="btn s" id="qnewc">+ New Kaso (laro)</button> <span class="hint">Isang quiz lang dapat ang bukas bawat linggo.</span></p><div class="box">${rows.length?rows.map((r,i)=>`<div class="row"><div><b>${r.kind==="case"?"🧩 ":""}${r.private?"🔒 ":""}${esc(r.title)}</b><span class="pill ${r.published?"":"draft"}">${r.published?"Published":"Draft"}</span><br><small>${esc(r.start_date)} → ${esc(r.end_date)}${r.private?" · Passkey: <b>"+esc(r.passkey||"")+"</b>":""}</small></div><div class="acts"><button class="btn s" data-qe="${i}">Edit</button>${me.role==="admin"?`<button class="btn d" data-qd="${i}">Delete</button>`:""}</div></div>`).join(""):"<p>Wala pang quiz.</p>"}</div>`;
+ $("#panel").innerHTML=`<p><button class="btn" id="qnew">+ New weekly quiz</button> <button class="btn s" id="qnewp">+ New Lupon quiz (passkey)</button> <button class="btn s" id="qnewc">+ New Kaso (laro)</button> <span class="hint">Isang quiz lang dapat ang bukas bawat linggo.</span></p><div class="box">${rows.length?rows.map((r,i)=>`<div class="row"><div><b>${r.kind==="case"?"🧩 ":""}${r.private?"🔒 ":""}${esc(r.title)}</b><span class="pill ${r.published?"":"draft"}">${r.published?"Published":"Draft"}</span>${r.hide_answers?'<span class="pill draft">🙈 Nakatago ang sagot</span>':""}<br><small>${esc(r.start_date)} → ${esc(r.end_date)}${r.private?" · Passkey: <b>"+esc(r.passkey||"")+"</b>":""}</small></div><div class="acts"><button class="btn s" data-qe="${i}">Edit</button>${me.role==="admin"?`<button class="btn d" data-qd="${i}">Delete</button>`:""}</div></div>`).join(""):"<p>Wala pang quiz.</p>"}</div>`;
  $("#qnew").onclick=()=>quizForm(null);
  $("#qnewp").onclick=()=>quizForm(null,true);
  $("#qnewc").onclick=()=>quizForm(null,"case");
@@ -179,7 +179,9 @@ ${isCase?`<label>Maikling paglalarawan <span class="hint">(lalabas sa listahan)<
   <p class="hint">3 hanggang 6 na hakbang. Iwanang blangko ang mga hindi gagamitin (magkakasunod dapat ang mga ginamit).</p>`:""}
   <label>Simula (petsa)</label><input type="date" id="qstart" value="${row?esc(row.start_date):ymd(d0)}">
   <label>Wakas (petsa)</label><input type="date" id="qend" value="${row?esc(row.end_date):(isCase?"2099-12-31":ymd(d1))}">
-  <div class="ck"><input type="checkbox" id="qp" ${(!row||row.published)?"checked":""}><label for="qp">Published</label></div></div>${Array.from({length:N},(_,i)=>i+1).map(qb).join("")}
+  <div class="ck"><input type="checkbox" id="qp" ${(!row||row.published)?"checked":""}><label for="qp">Published</label></div>
+  <div class="ck"><input type="checkbox" id="qhide" ${(row?row.hide_answers:isPriv)?"checked":""}><label for="qhide">🙈 Itago ang tamang sagot at paliwanag sa mga manlalaro</label></div>
+  <p class="hint" style="margin:4px 0 0">Kapag naka-check: pula lang ang lalabas kapag mali, at hindi ipapakita kung alin ang tama. Para sa mga challenge na may premyo.</p></div>${Array.from({length:N},(_,i)=>i+1).map(qb).join("")}
   <p><button class="btn" id="qsave">Save quiz</button> <button class="btn s" id="qcancel">Cancel</button></p>`;
  $("#qcancel").onclick=()=>show("quiz");
  $("#qsave").onclick=async()=>{
@@ -197,7 +199,7 @@ ${isCase?`<label>Maikling paglalarawan <span class="hint">(lalabas sa listahan)<
    if(gap)return alert("Magkakasunod dapat ang mga hakbang. Punuin muna ang mga blangko bago ang Hakbang "+n+".");
    items.push({pos:n,question,options:opts,correct_index:+$("#qc"+n).value,explanation:$("#qx"+n).value.trim()||null,article_slug:$("#qa"+n).value.trim()||null})}
   if(isCase&&items.length<3)return alert("Kailangan ng hindi bababa sa 3 hakbang.");
-  const o={title,start_date:s,end_date:e,published:$("#qp").checked,private:isPriv,passkey:key};
+  const o={title,start_date:s,end_date:e,published:$("#qp").checked,private:isPriv,passkey:key,hide_answers:$("#qhide").checked};
   if(isCase)Object.assign(o,{kind:"case",intro:$("#qintro").value.trim(),scene:$("#qscene").value,teaser:$("#qteaser").value.trim()||null,pass_percent:Math.max(1,Math.min(100,parseInt($("#qpass").value,10)||60))});
   let id=row&&row.id;
   if(id){const {error}=await sb.from("quizzes").update(o).eq("id",id);if(error)return alert("Hindi na-save: "+error.message)}
@@ -219,11 +221,31 @@ async function chessAdmin(){
   if(!confirm("Delete this game of "+r.nickname+"? This cannot be undone."))return;
   const {error}=await sb.from("chess_games").delete().eq("id",r.id);show("chess",error?error.message:"Deleted.",!!error)});
 }
+let SCQ="";  // selected quiz in the Scores tab ("" = latest 150 from all quizzes)
 async function scoresAdmin(){
- const {data,error}=await sb.from("quiz_attempts").select("*, quizzes(*)").order("started_at",{ascending:false}).limit(150);
+ const {data:qz}=await sb.from("quizzes").select("id,title,kind,private,start_date,end_date").order("start_date",{ascending:false});
+ const quizzes=qz||[],sel=quizzes.find(x=>String(x.id)===String(SCQ));if(!sel)SCQ="";
+ let q=sb.from("quiz_attempts").select("*, quizzes(*)");
+ q=SCQ?q.eq("quiz_id",SCQ).order("total_points",{ascending:false}).order("total_ms",{ascending:true}).limit(2000):q.order("started_at",{ascending:false}).limit(150);
+ const {data,error}=await q;
  if(error)return $("#panel").innerHTML=`<div class="msg err">${esc(error.message)}</div>`;
- const rows=data||[];
- $("#panel").innerHTML=`<p class="hint">Pinakabagong 150 na laro. I-hide ang hindi angkop na palayaw; mawawala ito sa Top 10 at sa mga Kampeon ng Buwan.</p><div class="box">${rows.length?rows.map((r,i)=>`<div class="row"><div><b>${esc(r.nickname)}</b> <small>${esc(r.place)}${r.category?" · "+esc(r.category):""}</small>${r.hidden?'<span class="pill draft">Hidden</span>':""}${r.finished_at?"":'<span class="pill draft">Hindi tapos</span>'}${r.quizzes&&r.quizzes.kind==="case"&&r.finished_at&&r.total_q?(r.correct_count*100>=r.quizzes.pass_percent*r.total_q?'<span class="pill">✅ Nakapasa</span>':'<span class="pill draft">Hindi nakapasa</span>'):""}<br><small>${r.quizzes&&r.quizzes.kind==="case"?"🧩 ":""}${r.quizzes&&r.quizzes.private?"🔒 ":""}${esc(r.quizzes?r.quizzes.title:"")} · ${r.total_points} pts · ${r.correct_count} tama · ${(r.total_ms/1000).toFixed(1)}s</small></div><div class="acts"><button class="btn s" data-h="${i}">${r.hidden?"Unhide":"Hide"}</button>${me.role==="admin"?`<button class="btn d" data-sx="${i}">Delete</button>`:""}</div></div>`).join(""):"<p>Wala pang naglaro.</p>"}</div>`;
+ let rows=data||[];
+ if(SCQ)rows=rows.filter(r=>r.finished_at).concat(rows.filter(r=>!r.finished_at)); // finished first, unfinished at the bottom
+ const qi=x=>(x.kind==="case"?"🧩 ":x.private?"🔒 ":"🎯 ");
+ const pick=`<label for="scq">Tingnan ang scores ng</label><select id="scq"><option value="">🕘 Pinakabagong 150 na laro (lahat ng quiz)</option>${quizzes.map(x=>`<option value="${esc(x.id)}" ${String(x.id)===String(SCQ)?"selected":""}>${qi(x)}${esc(x.title)} (${esc(x.start_date)} → ${esc(x.end_date)})</option>`).join("")}</select>`;
+ let rk=0;const rank=rows.map(r=>SCQ&&r.finished_at&&!r.hidden?++rk:null);
+ const medal=n=>n==null?"":(["🥇","🥈","🥉"][n-1]||n+".")+" ";
+ const fin=rows.filter(r=>r.finished_at).length;
+ const head=SCQ?`<div class="box"><b>${qi(sel)}${esc(sel.title)}</b><br><small>${rows.length} naglaro · ${fin} ang tapos · Ranggo: pinakamataas na puntos; kung tabla, mas mabilis na oras ang mauuna. Hindi kasama sa ranggo ang naka-hide at hindi tapos.</small><p style="margin:10px 0 0"><button class="btn s" id="csv">⬇️ Download (Excel/CSV)</button></p></div>`
+  :`<p class="hint">Pinakabagong 150 na laro. Pumili ng quiz o challenge sa itaas para makita ang ranggo nito. I-hide ang hindi angkop na palayaw; mawawala ito sa Top 10 at sa mga Kampeon ng Buwan.</p>`;
+ $("#panel").innerHTML=`<div class="box">${pick}</div>${head}<div class="box">${rows.length?rows.map((r,i)=>`<div class="row"><div><b>${medal(rank[i])}${esc(r.nickname)}</b> <small>${esc(r.place)}${r.category?" · "+esc(r.category):""}</small>${r.hidden?'<span class="pill draft">Hidden</span>':""}${r.finished_at?"":'<span class="pill draft">Hindi tapos</span>'}${r.quizzes&&r.quizzes.kind==="case"&&r.finished_at&&r.total_q?(r.correct_count*100>=r.quizzes.pass_percent*r.total_q?'<span class="pill">✅ Nakapasa</span>':'<span class="pill draft">Hindi nakapasa</span>'):""}<br><small>${SCQ?"":qi(r.quizzes||{})+esc(r.quizzes?r.quizzes.title:"")+" · "}<b>${esc(r.total_points)} pts</b> · ${esc(r.correct_count)}${r.total_q?"/"+esc(r.total_q):""} tama · ${r.total_ms!=null?(r.total_ms/1000).toFixed(1)+"s":"—"}</small></div><div class="acts"><button class="btn s" data-h="${i}">${r.hidden?"Unhide":"Hide"}</button>${me.role==="admin"?`<button class="btn d" data-sx="${i}">Delete</button>`:""}</div></div>`).join(""):"<p>Wala pang naglaro.</p>"}</div>`;
+ $("#scq").onchange=e=>{SCQ=e.target.value;show("scores")};
+ const cb=$("#csv");if(cb)cb.onclick=()=>{
+  const c=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const lines=[["Ranggo","Palayaw/Pangalan","Purok/Barangay","Kategorya","Puntos","Tama","Bilang ng tanong","Oras (segundo)","Tapos","Hidden","Petsa ng laro"].map(c).join(",")]
+   .concat(rows.map((r,i)=>[rank[i]??"",r.nickname,r.place,r.category,r.total_points,r.correct_count,r.total_q,r.total_ms!=null?(r.total_ms/1000).toFixed(1):"",r.finished_at?"Oo":"Hindi",r.hidden?"Oo":"",r.started_at?new Date(r.started_at).toLocaleString("en-PH"):""].map(c).join(",")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv"}));
+  a.download="scores-"+(sel.title||"quiz").replace(/[^\w-]+/g,"-")+".csv";a.click()};
  document.querySelectorAll("[data-h]").forEach(b=>b.onclick=async()=>{const r=rows[b.dataset.h];
   const {error}=await sb.from("quiz_attempts").update({hidden:!r.hidden}).eq("id",r.id);show("scores",error?error.message:"",!!error)});
  document.querySelectorAll("[data-sx]").forEach(b=>b.onclick=async()=>{const r=rows[b.dataset.sx];
