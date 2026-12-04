@@ -224,7 +224,8 @@ async function chessAdmin(){
 let SCQ="";  // selected quiz in the Scores tab ("" = latest 150 from all quizzes)
 async function scoresAdmin(){
  const {data:qz}=await sb.from("quizzes").select("id,title,kind,private,start_date,end_date").order("start_date",{ascending:false});
- const quizzes=qz||[],sel=quizzes.find(x=>String(x.id)===String(SCQ));if(!sel)SCQ="";
+ const quizzes=qz||[],sel=quizzes.find(x=>String(x.id)===String(SCQ));if(!sel&&SCQ!=="__sum")SCQ="";
+ if(SCQ==="__sum")return scoresSum(quizzes);
  let q=sb.from("quiz_attempts").select("*, quizzes(*)");
  q=SCQ?q.eq("quiz_id",SCQ).order("total_points",{ascending:false}).order("total_ms",{ascending:true}).limit(2000):q.order("started_at",{ascending:false}).limit(150);
  const {data,error}=await q;
@@ -232,7 +233,7 @@ async function scoresAdmin(){
  let rows=data||[];
  if(SCQ)rows=rows.filter(r=>r.finished_at).concat(rows.filter(r=>!r.finished_at)); // finished first, unfinished at the bottom
  const qi=x=>(x.kind==="case"?"🧩 ":x.private?"🔒 ":"🎯 ");
- const pick=`<label for="scq">Tingnan ang scores ng</label><select id="scq"><option value="">🕘 Pinakabagong 150 na laro (lahat ng quiz)</option>${quizzes.map(x=>`<option value="${esc(x.id)}" ${String(x.id)===String(SCQ)?"selected":""}>${qi(x)}${esc(x.title)} (${esc(x.start_date)} → ${esc(x.end_date)})</option>`).join("")}</select>`;
+ const pick=`<label for="scq">Tingnan ang scores ng</label><select id="scq"><option value="">🕘 Pinakabagong 150 na laro (lahat ng quiz)</option><option value="__sum" ${SCQ==="__sum"?"selected":""}>➕ Pagsamahin ang puntos ng ilang quiz (hal. 3-linggong Challenge)</option>${quizzes.map(x=>`<option value="${esc(x.id)}" ${String(x.id)===String(SCQ)?"selected":""}>${qi(x)}${esc(x.title)} (${esc(x.start_date)} → ${esc(x.end_date)})</option>`).join("")}</select>`;
  let rk=0;const rank=rows.map(r=>SCQ&&r.finished_at&&!r.hidden?++rk:null);
  const medal=n=>n==null?"":(["🥇","🥈","🥉"][n-1]||n+".")+" ";
  const fin=rows.filter(r=>r.finished_at).length;
@@ -251,6 +252,35 @@ async function scoresAdmin(){
  document.querySelectorAll("[data-sx]").forEach(b=>b.onclick=async()=>{const r=rows[b.dataset.sx];
   if(!confirm("Delete the score of "+r.nickname+"? This cannot be undone."))return;
   const {error}=await sb.from("quiz_attempts").delete().eq("id",r.id);show("scores",error?error.message:"Deleted.",!!error)});
+}
+let SCSUM=null; // quiz ids picked for the combined total
+async function scoresSum(quizzes){
+ const qi=x=>(x.kind==="case"?"🧩 ":x.private?"🔒 ":"🎯 ");
+ const ym=new Date().toISOString().slice(0,7);
+ if(!SCSUM)SCSUM=quizzes.filter(x=>x.private&&x.kind!=="case"&&String(x.start_date).slice(0,7)===ym).map(x=>String(x.id));
+ const pick=`<label for="scq">Tingnan ang scores ng</label><select id="scq"><option value="">🕘 Pinakabagong 150 na laro (lahat ng quiz)</option><option value="__sum" selected>➕ Pagsamahin ang puntos ng ilang quiz (hal. 3-linggong Challenge)</option>${quizzes.map(x=>`<option value="${esc(x.id)}">${qi(x)}${esc(x.title)} (${esc(x.start_date)} → ${esc(x.end_date)})</option>`).join("")}</select>`;
+ const list=`<label>Piliin ang mga quiz na pagsasamahin <span class="hint">(naka-check na ang mga Challenge 🔒 na nagsimula ngayong buwan)</span></label>${quizzes.map(x=>`<div class="ck" style="margin-top:6px"><input type="checkbox" class="sq" value="${esc(x.id)}" id="sq${esc(x.id)}" ${SCSUM.includes(String(x.id))?"checked":""}><label for="sq${esc(x.id)}" style="font-weight:400">${qi(x)}${esc(x.title)} <small>(${esc(x.start_date)} → ${esc(x.end_date)})</small></label></div>`).join("")}<p style="margin:12px 0 0"><button class="btn" id="sqGo">Ipakita ang kabuuan</button></p>`;
+ $("#panel").innerHTML=`<div class="box">${pick}</div><div class="box">${list}</div><div id="sumOut">${SCSUM.length?"Loading…":'<p class="hint">Pumili ng kahit isang quiz.</p>'}</div>`;
+ $("#scq").onchange=e=>{SCQ=e.target.value;show("scores")};
+ $("#sqGo").onclick=()=>{SCSUM=[...document.querySelectorAll(".sq:checked")].map(c=>c.value);scoresSum(quizzes)};
+ if(!SCSUM.length)return;
+ const {data,error}=await sb.from("quiz_attempts").select("*").in("quiz_id",SCSUM).limit(5000);
+ if(error)return $("#sumOut").innerHTML=`<div class="msg err">${esc(error.message)}</div>`;
+ const key=n=>String(n||"").trim().toLowerCase().replace(/\s+/g," "),P={};
+ for(const r of data||[]){if(!r.finished_at||r.hidden)continue;const k=key(r.nickname);
+  const p=P[k]||(P[k]={name:r.nickname,place:r.place,pts:0,cor:0,tq:0,ms:0,n:0,last:""});
+  p.pts+=Number(r.total_points)||0;p.cor+=Number(r.correct_count)||0;p.tq+=Number(r.total_q)||0;p.ms+=Number(r.total_ms)||0;p.n++;
+  if(String(r.started_at)>p.last){p.last=String(r.started_at);p.name=r.nickname;p.place=r.place}}
+ const rows=Object.values(P).sort((a,b)=>b.pts-a.pts||a.ms-b.ms),N=SCSUM.length;
+ const medal=i=>["🥇","🥈","🥉"][i]||(i+1)+".";
+ $("#sumOut").innerHTML=`<div class="box"><b>➕ Kabuuan ng ${N} quiz</b><br><small>${rows.length} manlalaro · Pinagsama ayon sa pangalan/palayaw (hindi mahalaga ang laki ng titik). Ranggo: pinakamataas na kabuuang puntos; kung tabla, mas maikling kabuuang oras ang mauuna. Hindi kasama ang naka-hide at hindi tapos.</small><p style="margin:10px 0 0"><button class="btn s" id="sumCsv">⬇️ Download (Excel/CSV)</button></p></div>
+  <div class="box">${rows.length?rows.map((p,i)=>`<div class="row"><div><b>${medal(i)} ${esc(p.name)}</b> <small>${esc(p.place||"")}</small>${p.n<N?`<span class="pill draft">${p.n}/${N} quiz</span>`:`<span class="pill">${p.n}/${N} quiz</span>`}<br><small><b>${p.pts} pts</b> · ${p.cor}/${p.tq} tama · ${(p.ms/1000).toFixed(1)}s</small></div></div>`).join(""):"<p>Wala pang nakatapos sa mga napiling quiz.</p>"}</div>`;
+ $("#sumCsv").onclick=()=>{
+  const c=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const lines=[["Ranggo","Pangalan/Palayaw","Purok/Barangay","Kabuuang puntos","Kabuuang tama","Kabuuang tanong","Kabuuang oras (segundo)","Bilang ng quiz na nilaro"].map(c).join(",")]
+   .concat(rows.map((p,i)=>[i+1,p.name,p.place,p.pts,p.cor,p.tq,(p.ms/1000).toFixed(1),p.n+"/"+N].map(c).join(",")));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv"}));
+  a.download="kabuuang-scores-"+new Date().toISOString().slice(0,10)+".csv";a.click()};
 }
 async function messagesView(){
  const {data,error}=await sb.from("feedback").select("*").order("created_at",{ascending:false});
