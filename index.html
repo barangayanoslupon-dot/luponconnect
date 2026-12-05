@@ -588,7 +588,7 @@ function quizIntro(){
    <label for="qPlace">Purok / Barangay</label><select id="qPlace">${QPLACES.map(p=>`<option>${esc(p)}</option>`).join("")}<option>Ibang Barangay</option></select>
    <input id="qOther" maxlength="30" placeholder="Pangalan ng inyong barangay" hidden style="margin-top:8px">
    <label for="qCat">Kategorya (optional)</label><select id="qCat"><option value="">—</option>${cats.map(c=>`<option${prof.cat===c?" selected":""}>${esc(c)}</option>`).join("")}</select>
-   <p class="mnote">Walang email o totoong pangalan na kailangan. Palayaw, Purok/Barangay, at puntos lang ang ipapakita. <b>Huwag umalis o mag-refresh habang naglalaro.</b> Kapag naubos ang oras ng tanong habang wala ka, o lumampas ng 2 minuto bago buksan ang susunod na tanong, tapos na ang laro at pinal na ang puntos. <a href="#/privacy">Privacy Notice</a></p>
+   <p class="mnote">Walang email o totoong pangalan na kailangan. Palayaw, Purok/Barangay, at puntos lang ang ipapakita. <b>Huwag lumipat ng tab o app habang may tanong.</b> Tuloy ang oras kahit umalis ka. Kapag hindi ka nakabalik sa loob ng 10 segundo, mali na ang tanong na iyon. Puwede mong ituloy ang laro gamit ang parehong pangalan. <a href="#/privacy">Privacy Notice</a></p>
    <p><button class="btn" id="qGo" style="border:0;cursor:pointer">▶ Simulan ang Quiz</button> <span id="qMsg" class="qmsg"></span></p></div>`+board+lupLink;
 }
 function qHead(){return `<div class="qhead"><span>Tanong ${QS.pos} / ${QS.total}</span><span>⭐ ${QS.points}</span></div>`}
@@ -599,7 +599,7 @@ function quizPlay(){
 }
 function quizFb(){
   const q=QS.q,f=QS.fb,hide=!!QS.hide; // QS.hide comes from the quiz's "Itago ang tamang sagot" setting in admin
-  const verdict=f.choice==null?"⏰ Naubos ang oras!":(f.correct?"✅ Tama! +"+f.points+" puntos":"❌ Mali po.");
+  const verdict=f.choice==null?(QS.awayMiss?"🚪 Umalis ka nang higit 10 segundo, kaya mali ang tanong na ito.":"⏰ Naubos ang oras!"):(f.correct?"✅ Tama! +"+f.points+" puntos":"❌ Mali po.");
   const cls=i=>i===f.choice?(f.correct?" good":" bad"):(!hide&&i===f.correct_index?" good":"");
   return (QS.mode==="case"?caseHead():"")+qHead()+`<div class="card"><h3>${esc(q.question)}</h3><div class="qopts">${q.options.map((o,i)=>`<button class="qopt${cls(i)}" disabled>${"ABCD"[i]}. ${esc(o)}</button>`).join("")}</div></div>
   <div class="card"><b>${verdict}</b>${!hide&&f.explanation?`<p style="margin-top:8px">${esc(f.explanation)}</p>`:""}${f.article?`<p><a href="${esc(location.pathname)}#/alamin/${esc(f.article)}" target="_blank" rel="noopener">📚 Basahin pa sa Ating Alamin</a></p>`:""}
@@ -617,7 +617,7 @@ function lupIntro(){
   <div class="card qform"><label for="lKey">Passkey</label><input id="lKey" autocomplete="off" autocapitalize="off" spellcheck="false">
   <label for="lName">Pangalan</label><input id="lName" maxlength="40" autocomplete="name" value="${esc(prof.name||"")}">
   <label for="lPlace">Barangay</label><input id="lPlace" maxlength="40" value="${esc(prof.place||"Barangay Anos")}">
-  <p class="mnote">Ang inyong pangalan at puntos ay makikita ng mga may passkey. <b>Huwag umalis o mag-refresh habang naglalaro.</b> Kapag naubos ang oras ng tanong habang wala ka, o lumampas ng 2 minuto bago buksan ang susunod na tanong, tapos na ang laro at pinal na ang puntos. <a href="#/privacy">Privacy Notice</a></p>
+  <p class="mnote">Ang inyong pangalan at puntos ay makikita ng mga may passkey. <b>Huwag lumipat ng tab o app habang may tanong.</b> Tuloy ang oras kahit umalis ka. Kapag hindi ka nakabalik sa loob ng 10 segundo, mali na ang tanong na iyon. Puwede mong ituloy ang laro gamit ang parehong pangalan. <a href="#/privacy">Privacy Notice</a></p>
   <p><button class="btn" id="lGo" style="border:0;cursor:pointer">▶ Simulan ang Quiz</button> <span id="qMsg" class="qmsg"></span></p></div>
   <p style="text-align:center;margin-top:12px"><a href="#/subukan">← Bumalik sa Subukan Mo</a></p>`;
 }
@@ -683,11 +683,24 @@ async function loadQuestion(){
   if(data&&data.error==="timeout")return quizOver();
   if(error||!data||data.error)return quizFail("Hindi makuha ang tanong. Pakisubukan ulit.");
   QS.q=data;QS.step="play";QS.busy=false;
-  QS.deadline=performance.now()+Math.max(0,LIM*1000-(data.elapsed_ms||0));
+  QS.deadline=performance.now()+Math.max(0,LIM*1000-(data.elapsed_ms||0));QS.awayMiss=false;
+  const aw=awayGet();if(aw&&aw.attempt===String(QS.attempt)&&aw.pos===QS.pos&&Date.now()-aw.t>AWAY_MS){QS.awayMiss=true;QS.deadline=performance.now()} // came back too late after refresh/close
   if(/^#\/(quiz|lupon|tagapamayapa)/.test(location.hash||"")){quizRender();startTimer()}
 }
+/* --- Leaving during a question: 10 seconds to come back, or that question counts as wrong --- */
+const AWAY_MS=10000;
+const awayGet=()=>{try{return JSON.parse(lsGet("lc_away")||"null")}catch(e){return null}};
+const awayClear=()=>lsSet("lc_away","");
+const playing=()=>QS.step==="play"&&QS.attempt&&/^#\/(quiz|lupon|tagapamayapa)/.test(location.hash||"");
+function awayMark(){if(playing()&&!QS.busy){QS.awayAt=QS.awayAt||Date.now();lsSet("lc_away",JSON.stringify({attempt:String(QS.attempt),pos:QS.pos,t:QS.awayAt}))}}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)return awayMark();
+  if(playing()&&QS.awayAt){const gone=Date.now()-QS.awayAt;QS.awayAt=null;
+    if(gone>AWAY_MS){QS.awayMiss=true;submitAnswer(null)}else awayClear()}
+});
+window.addEventListener("pagehide",awayMark);
 async function submitAnswer(choice){
-  if(QS.busy)return;QS.busy=true;stopTimer();
+  if(QS.busy)return;QS.busy=true;stopTimer();awayClear();QS.awayAt=null;
   document.querySelectorAll(".qopt").forEach(b=>b.disabled=true);
   const {data,error}=await sb.rpc("quiz_answer",{p_attempt:QS.attempt,p_pos:QS.pos,p_choice:choice});
   if(error||!data||data.error)return quizFail("Hindi naitala ang sagot. Pakisubukan ulit.");
