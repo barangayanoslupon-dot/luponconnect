@@ -480,11 +480,13 @@ contact(){const c=Object.assign({},CONFIG.contact,Object.fromEntries(Object.entr
 quiz(){return ""},
 lupon(){return ""},
 subukan(){const q=QB&&QB.quiz;return `<h1>🎮 Subukan Mo</h1><p class="date" style="text-align:center">Subukan ang iyong kaalaman at magpahinga sandali.</p><div class="grid" style="margin-top:14px">
+<a class="card" href="#/practice"><h3>📝 Practice Quiz</h3><p>Mag-ensayo muna! Hindi nire-record, kaya puwedeng umalis at bumalik para ituloy.</p></a>
 <a class="card" href="#/quiz"><h3>🎯 Quiz ng Linggo</h3><p>${q?esc(q.title):"Sagutin ang mga tanong tungkol sa Katarungang Pambarangay at pumasok sa Top 10."}</p></a>
 <a class="card" href="#/lupon"><h3>🏆 LuponConnect Challenge</h3><p>Bukas sa lahat ng may passkey! 10 tanong, may oras. Kunin ang passkey sa Lupon.</p></a>
 <a class="card" href="#/tagapamayapa"><h3>🧩 Ikaw ang Tagapamayapa</h3><p>Maging Lupon! Basahin ang eksena ng alitan at piliin ang tamang hakbang.</p></a>
 <a class="card" href="#/pahingahan"><h3>🌿 Pahingahan</h3><p>Maglaro ng chess laban sa computer (Easy at Hard) at mangolekta ng puntos, badge, at ranggo sa leaderboard.</p></a></div>`},
 tagapamayapa(){return ""},
+practice(){return ""},
 pahingahan(){return ""},
 privacy(){return `<h1>🔒 Privacy Notice</h1><p class="date">Alinsunod sa Data Privacy Act of 2012 (RA 10173) · Huling binago: Oktubre 30, 2026</p><div class="body">
 <p>Mahalaga sa Lupong Tagapamayapa ng Barangay Anos ang inyong privacy. Ipinapaliwanag dito kung anong impormasyon ang kinokolekta ng LuponConnect, bakit, at ano ang inyong mga karapatan.</p>
@@ -586,7 +588,7 @@ function quizIntro(){
    <label for="qPlace">Purok / Barangay</label><select id="qPlace">${QPLACES.map(p=>`<option>${esc(p)}</option>`).join("")}<option>Ibang Barangay</option></select>
    <input id="qOther" maxlength="30" placeholder="Pangalan ng inyong barangay" hidden style="margin-top:8px">
    <label for="qCat">Kategorya (optional)</label><select id="qCat"><option value="">—</option>${cats.map(c=>`<option${prof.cat===c?" selected":""}>${esc(c)}</option>`).join("")}</select>
-   <p class="mnote">Walang email o totoong pangalan na kailangan. Palayaw, Purok/Barangay, at puntos lang ang ipapakita. Kung naputol ang laro, ilagay ang parehong palayaw para magpatuloy. <a href="#/privacy">Privacy Notice</a></p>
+   <p class="mnote">Walang email o totoong pangalan na kailangan. Palayaw, Purok/Barangay, at puntos lang ang ipapakita. <b>Huwag umalis o mag-refresh habang naglalaro.</b> Kapag naubos ang oras ng tanong habang wala ka, o lumampas ng 2 minuto bago buksan ang susunod na tanong, tapos na ang laro at pinal na ang puntos. <a href="#/privacy">Privacy Notice</a></p>
    <p><button class="btn" id="qGo" style="border:0;cursor:pointer">▶ Simulan ang Quiz</button> <span id="qMsg" class="qmsg"></span></p></div>`+board+lupLink;
 }
 function qHead(){return `<div class="qhead"><span>Tanong ${QS.pos} / ${QS.total}</span><span>⭐ ${QS.points}</span></div>`}
@@ -615,7 +617,7 @@ function lupIntro(){
   <div class="card qform"><label for="lKey">Passkey</label><input id="lKey" autocomplete="off" autocapitalize="off" spellcheck="false">
   <label for="lName">Pangalan</label><input id="lName" maxlength="40" autocomplete="name" value="${esc(prof.name||"")}">
   <label for="lPlace">Barangay</label><input id="lPlace" maxlength="40" value="${esc(prof.place||"Barangay Anos")}">
-  <p class="mnote">Ang inyong pangalan at puntos ay makikita ng mga may passkey. Kung naputol ang laro, ilagay ang parehong pangalan para magpatuloy. <a href="#/privacy">Privacy Notice</a></p>
+  <p class="mnote">Ang inyong pangalan at puntos ay makikita ng mga may passkey. <b>Huwag umalis o mag-refresh habang naglalaro.</b> Kapag naubos ang oras ng tanong habang wala ka, o lumampas ng 2 minuto bago buksan ang susunod na tanong, tapos na ang laro at pinal na ang puntos. <a href="#/privacy">Privacy Notice</a></p>
   <p><button class="btn" id="lGo" style="border:0;cursor:pointer">▶ Simulan ang Quiz</button> <span id="qMsg" class="qmsg"></span></p></div>
   <p style="text-align:center;margin-top:12px"><a href="#/subukan">← Bumalik sa Subukan Mo</a></p>`;
 }
@@ -653,6 +655,10 @@ function quizBind(){
   if($("qRetry"))$("qRetry").onclick=()=>{QS={step:"intro",mode:QS.mode};quizRender()};
   if($("cBack"))$("cBack").onclick=ev=>{ev.preventDefault();QS={step:"intro",mode:"case"};GM.sel=null;GM.board=null;gRender()};
 }
+function quizOver(){
+  stopTimer();const nm=QS.nick;QS={step:"intro",mode:QS.mode};
+  document.getElementById("app").innerHTML=`<h1>⏰ Tapos na ang laro</h1><div class="card"><p>Natapos ang laro mo${nm?", <b>"+esc(nm)+"</b>,":""} dahil umalis ka o naubos ang oras habang wala ka. Naitala na ang iyong puntos at hindi na ito maitutuloy.</p><p><a class="btn" href="#/subukan">Bumalik sa Subukan Mo</a></p></div>`;
+}
 function quizFail(msg){
   stopTimer();QS={step:"intro",mode:QS.mode};
   document.getElementById("app").innerHTML=`<h1>🎯 Quiz</h1><div class="card"><p>${esc(msg)}</p><p><button class="btn" id="qRetry" style="border:0;cursor:pointer">Subukan ulit</button></p></div>`;quizBind();
@@ -674,6 +680,7 @@ async function quizStart(){
 async function loadQuestion(){
   if(QS.hide===undefined){try{const r=await sb.rpc("quiz_hide_answers",{p_attempt:String(QS.attempt)});QS.hide=!r.error&&r.data===true}catch(e){QS.hide=false}}
   const {data,error}=await sb.rpc("quiz_question",{p_attempt:QS.attempt,p_pos:QS.pos});
+  if(data&&data.error==="timeout")return quizOver();
   if(error||!data||data.error)return quizFail("Hindi makuha ang tanong. Pakisubukan ulit.");
   QS.q=data;QS.step="play";QS.busy=false;
   QS.deadline=performance.now()+Math.max(0,LIM*1000-(data.elapsed_ms||0));
@@ -1246,15 +1253,67 @@ function gRender(){
   if(sb&&CASES===null){app.innerHTML=`<h1>🧩 Ikaw ang Tagapamayapa</h1><p class="date" style="text-align:center">Naglo-load…</p>`;loadCases().then(gRender);return}
   app.innerHTML=gHTML();gBind();
 }
+/* ===== PRACTICE QUIZ (not recorded; players may leave and come back) ===== */
+let PR={pool:null,step:"intro",ids:null,i:0,pts:0,cor:0,fb:null,q:null,order:null,dl:0},PRT=null;
+function prStop(){clearInterval(PRT);PRT=null}
+const prSave=()=>lsSet("lc_practice",JSON.stringify({ids:PR.ids,i:PR.i,pts:PR.pts,cor:PR.cor}));
+const prSaved=()=>{try{const s=JSON.parse(lsGet("lc_practice")||"null");if(s&&Array.isArray(s.ids)&&s.i<s.ids.length&&s.ids.every(id=>PR.pool.some(q=>q.id===id)))return s}catch(e){}return null};
+const prOpts=q=>[q.opt_a,q.opt_b,q.opt_c,q.opt_d];
+async function prLoad(){try{const {data,error}=await sb.from("practice_questions").select("*").eq("active",true);PR.pool=(!error&&data)?data:[]}catch(e){PR.pool=[]}}
+function prNew(){const a=gShuffle(PR.pool.length).map(i=>PR.pool[i].id);Object.assign(PR,{ids:a.slice(0,10),i:0,pts:0,cor:0});prSave();prQ()}
+function prResume(){const s=prSaved();if(!s)return prNew();Object.assign(PR,{ids:s.ids,i:s.i,pts:s.pts,cor:s.cor});prQ()}
+function prQ(){
+  PR.q=PR.pool.find(x=>x.id===PR.ids[PR.i]);PR.order=gShuffle(4);PR.fb=null;PR.step="play";PR.dl=performance.now()+LIM*1000;prRender();prStop();
+  PRT=setInterval(()=>{const left=Math.max(0,PR.dl-performance.now()),bar=document.getElementById("pBar"),sec=document.getElementById("pSec");
+    if(bar)bar.style.width=(left/(LIM*1000)*100)+"%";if(sec)sec.textContent=Math.ceil(left/1000);if(left<=0){prStop();prAnswer(null)}},100);
+}
+function prAnswer(k){
+  if(PR.step!=="play")return;prStop();
+  const el=LIM*1000-Math.max(0,PR.dl-performance.now()),ok=k!=null&&"ABCD"[k]===PR.q.answer,pts=ok?100+Math.max(0,Math.round(50*(1-el/20000))):0;
+  PR.pts+=pts;if(ok)PR.cor++;PR.fb={k,ok,pts};PR.i++;PR.step="fb";prSave();prRender();
+}
+function prHTML(){
+  const head=`<h1>📝 Practice Quiz</h1>`,back=`<p style="text-align:center;margin-top:14px"><a href="#/subukan" style="color:var(--brand)">← Bumalik sa Subukan Mo</a></p>`;
+  if(!sb)return head+`<div class="card"><p>Hindi pa available ang practice.</p></div>`+back;
+  if(PR.pool===null)return head+`<p class="date" style="text-align:center">Naglo-load…</p>`;
+  if(!PR.pool.length)return head+`<div class="card"><p>Wala pang practice na tanong. Balik po kayo mamaya!</p></div>`+back;
+  const n=PR.ids?PR.ids.length:0,qh=()=>`<div class="qhead"><span>Tanong ${PR.step==="fb"?PR.i:PR.i+1} / ${n}</span><span>⭐ ${PR.pts}</span></div>`;
+  if(PR.step==="play"){const q=PR.q,o=prOpts(q),w=Math.max(0,(PR.dl-performance.now())/(LIM*1000))*100;
+    return head+qh()+`<div class="qtimer"><div id="pBar" class="qbar" style="width:${w}%"></div></div><div class="qsec">⏱ <b id="pSec">${Math.ceil(Math.max(0,PR.dl-performance.now())/1000)}</b> segundo</div>
+    <div class="card"><h3>${esc(q.question)}</h3><div class="qopts">${PR.order.map((k,j)=>`<button class="qopt" data-pk="${k}">${"ABCD"[j]}. ${esc(o[k])}</button>`).join("")}</div></div>`}
+  if(PR.step==="fb"){const q=PR.q,o=prOpts(q),f=PR.fb,ci="ABCD".indexOf(q.answer);
+    return head+qh()+`<div class="card"><h3>${esc(q.question)}</h3><div class="qopts">${PR.order.map((k,j)=>`<button class="qopt${k===ci?" good":(k===f.k?" bad":"")}" disabled>${"ABCD"[j]}. ${esc(o[k])}</button>`).join("")}</div></div>
+    <div class="card"><b>${f.k==null?"⏰ Naubos ang oras!":f.ok?"✅ Tama! +"+f.pts+" puntos":"❌ Mali po."}</b>${q.explanation?`<p style="margin-top:8px">${esc(q.explanation)}</p>`:""}${q.article_slug?`<p><a href="${esc(location.pathname)}#/alamin/${esc(q.article_slug)}" target="_blank" rel="noopener">📚 Basahin pa sa Ating Alamin</a></p>`:""}
+    <p style="margin-top:12px"><button class="btn" id="pNext" style="border:0;cursor:pointer">${PR.i>=n?"Tingnan ang resulta →":"Susunod →"}</button></p></div>`}
+  if(PR.step==="result")return head+`<div class="card qres"><div class="big">${PR.pts}</div><p>puntos · ${PR.cor} sa ${n} ang tama</p><p>${PR.cor>=n*0.8?"Magaling! Handa ka na sa Challenge! 🏆":PR.cor>=n*0.5?"Magaling! Kaunting ensayo pa.":"Ayos lang! Basahin ang mga paliwanag at subukan ulit."}</p></div>
+    <p style="text-align:center"><button class="btn" id="pNew" style="border:0;cursor:pointer">↻ Bagong set ng tanong</button></p>`+back;
+  const s=prSaved();
+  return head+`<div class="card"><span class="tag">Practice</span><h3>Mag-ensayo bago sumabak!</h3><p>Hanggang 10 random na tanong · ${LIM} segundo bawat tanong · parehong sistema ng puntos tulad ng Quiz ng Linggo. Ipinapakita ang tamang sagot at paliwanag pagkatapos ng bawat tanong.</p><p class="date" style="margin-top:6px">Hindi ito nire-record at walang ranggo. Puwede kang umalis at bumalik para ituloy.</p></div>
+  <p style="text-align:center">${s?`<button class="btn" id="pRes" style="border:0;cursor:pointer">▶ Ituloy (Tanong ${s.i+1} / ${s.ids.length})</button> <button class="btn s" id="pNew" style="cursor:pointer">↻ Bagong set</button>`:`<button class="btn" id="pNew" style="border:0;cursor:pointer">▶ Simulan ang Practice</button>`}</p>`+back;
+}
+function prRender(){
+  if(!/^#\/practice/.test(location.hash||""))return;
+  document.getElementById("app").innerHTML=prHTML();
+  document.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>prAnswer(+b.dataset.pk));
+  const nx=document.getElementById("pNext");if(nx)nx.onclick=()=>{if(PR.i>=PR.ids.length){PR.step="result";lsSet("lc_practice","");prRender()}else prQ();window.scrollTo(0,0)};
+  const nw=document.getElementById("pNew");if(nw)nw.onclick=prNew;
+  const rs=document.getElementById("pRes");if(rs)rs.onclick=prResume;
+}
+function prEnter(){
+  if(sb&&PR.pool===null){prRender();prLoad().then(()=>{PR.step="intro";prRender()});return}
+  if(PR.step==="play"){PR.step="intro"}  // came back mid-question: show Ituloy (the question restarts)
+  prRender();
+}
 /* ===== ROUTER ===== */
 function route(){
   const [,p="",id]=(location.hash||"#/").slice(1).split("/");
   if(p!=="quiz"&&p!=="lupon"&&p!=="tagapamayapa")stopTimer();
+  if(p!=="practice")prStop();
   let h;
   if(p==="")h=V.home();else if(p==="alamin")h=id?V.article(id):V.alamin();
   else if(p==="laws")h=id?V.law(id):V.laws();else if(p==="news"&&id)h=V.post(id);else h=(V[p]&&p!=="nf")?V[p]():V.nf();
   document.getElementById("app").innerHTML=h;
-  document.getElementById("nav").innerHTML=NAV.map(([href,l])=>`<a href="${href}" class="${("#/"+(["quiz","lupon","pahingahan","tagapamayapa"].includes(p)?"subukan":p))===href||(href==="#/"&&!p)?"on":""}">${l}</a>`).join("");
+  document.getElementById("nav").innerHTML=NAV.map(([href,l])=>`<a href="${href}" class="${("#/"+(["quiz","lupon","pahingahan","tagapamayapa","practice"].includes(p)?"subukan":p))===href||(href==="#/"&&!p)?"on":""}">${l}</a>`).join("");
   document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);b.textContent="Copied ✔"}catch(e){prompt("Copy this link:",location.href)}});
   if(navigator.share)document.querySelectorAll("[data-native]").forEach(b=>{b.hidden=false;b.onclick=()=>navigator.share({title:document.title,url:location.href}).catch(()=>{})});
   document.querySelectorAll("[data-like]").forEach(b=>b.onclick=async()=>{
@@ -1264,6 +1323,7 @@ function route(){
       b.classList.toggle("on",!on);b.innerHTML=(on?"♡ Like":"♥ Liked")+" · <span>"+LIKES[k]+"</span>"}catch(e){console.warn(e)}
     b.disabled=false});
   if(p==="quiz"||p==="lupon"){const want=p==="lupon"?"private":"public";if(QS.step==="result"&&QS.mode!==want)QS={step:"intro"};if(QS.step==="intro")QS.mode=want;quizRender();if(QS.step==="play"&&!QT)startTimer()}
+  if(p==="practice")prEnter();
   if(p==="pahingahan"){if(!CH.s)chNew();chRender();if(sb&&!CHBOARD)loadChessBoard().then(chRender)}
   if(p==="tagapamayapa"){if(QS.mode==="case"&&["play","fb","result"].includes(QS.step)){quizRender();if(QS.step==="play"&&!QT)startTimer()}else gRender()}
   const q=document.getElementById("q");

@@ -50,6 +50,9 @@ const T={
   ["related","text","Related Ating Alamin slugs (comma-separated)"],["content","textarea","Full text (optional)"],["pdf_url","text","PDF link"],
   ["sort_order","number","Sort order"],["published","check","Published"]]},
  quiz:{label:"🎯 Quiz",special:"quiz"},
+ practice:{label:"📝 Practice",table:"practice_questions",title:"question",order:"created_at",fields:[
+  ["question","textarea","Tanong",1],["opt_a","text","Pagpipilian A",1],["opt_b","text","Pagpipilian B",1],["opt_c","text","Pagpipilian C",1],["opt_d","text","Pagpipilian D",1],
+  ["answer","select","Tamang sagot",1,["A","B","C","D"]],["explanation","textarea","Paliwanag (ipapakita pagkatapos sumagot)"],["article_slug","text","Kaugnay na Ating Alamin slug (optional, hal. cfa)"],["active","check","Active (kasama sa practice)"]]},
  scores:{label:"🏅 Scores",special:"scores"},
  chess:{label:"♟️ Chess",special:"chess"},
  messages:{label:"✉️ Messages",special:"messages"},
@@ -142,7 +145,7 @@ function form(r){
   error?alert("Could not save: "+error.message):show(cur,"Saved ✔ — it is now live on the website.")};
 }
 // ---- Backup & restore (admins only) ----
-const BK=["posts","ating_alamin","faqs","legal_library","contact_info"];
+const BK=["posts","ating_alamin","faqs","legal_library","contact_info","practice_questions"];
 const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 async function quizAdmin(){
  const {data,error}=await sb.from("quizzes").select("*").order("start_date",{ascending:false});
