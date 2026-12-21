@@ -230,6 +230,83 @@ footer a{color:#f2c879}
 }
 @keyframes drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+/* ===== MOTION (modern, subtle; turned off for "reduce motion" users) ===== */
+:root{--ease:cubic-bezier(.2,.7,.2,1)}
+header{transition:box-shadow .3s var(--ease),background .3s}
+header.scrolled{box-shadow:0 6px 24px rgba(16,40,38,.12)}
+#app.pg{animation:pgIn .5s var(--ease) both}
+@keyframes pgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rv{opacity:0;transform:translateY(18px) scale(.985);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.sec.rv:after{transform:scaleX(0);transition:transform .8s var(--ease) .25s}
+.sec.rv.in:after{transform:scaleX(1)}
+/* hero: soft light sweep, floating seals, staggered entrance */
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.09) 50%,transparent 65%);background-size:250% 100%;animation:sheen 9s ease-in-out infinite}
+@keyframes sheen{0%{background-position:150% 0}55%,100%{background-position:-50% 0}}
+.hero-logo{animation:floaty 6s ease-in-out infinite alternate}
+.hero-logo+.hero-logo{animation-delay:-3s}
+@keyframes floaty{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.hero>*{animation:heroIn .9s var(--ease) both}
+.hero>*:nth-child(2){animation-delay:.08s}.hero>*:nth-child(3){animation-delay:.16s}.hero>*:nth-child(4){animation-delay:.24s}.hero>*:nth-child(n+5){animation-delay:.32s}
+@keyframes heroIn{from{opacity:0;transform:translateY(16px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+/* gold quiz banner + buttons: gentle shine */
+.qban,.btn{position:relative;overflow:hidden}
+.qban::after,.btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-18deg)}
+.qban::after{animation:shine 4.5s ease-in-out infinite}
+.btn:hover::after{animation:shine .9s ease-out}
+@keyframes shine{0%{left:-60%}35%,100%{left:130%}}
+.qban .qb3{transition:transform .25s var(--ease)}.qban:hover .qb3{transform:translateX(4px)}
+/* cards: smooth lift with a soft glow */
+a.card,.gcard{transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s}
+a.card:hover,.gcard:hover{box-shadow:0 14px 34px rgba(16,40,38,.14),0 0 0 1px rgba(47,132,125,.18)}
+.thumb{transition:transform .6s var(--ease)}a.card:hover .thumb{transform:scale(1.03)}
+.qopt{transition:border-color .15s,background .15s,transform .2s var(--ease),box-shadow .2s}
+.qopt.good,.qopt.bad{animation:pop .35s var(--ease)}
+/* ===== LIQUID EFFECTS (games) ===== */
+/* timer = liquid tube with moving waves; turns warm when time is low */
+.qtimer{height:16px;background:var(--tint);border:1px solid var(--line);box-shadow:inset 0 2px 4px rgba(16,40,38,.12)}
+.qbar{position:relative;overflow:hidden;transition:width .1s linear,background .6s;background:linear-gradient(90deg,#2f847d,#5fb5ae)}
+.qbar::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='16'%3E%3Cpath d='M0 6 Q10 2 20 6 T40 6 V0 H0Z' fill='white' fill-opacity='.35'/%3E%3C/svg%3E") repeat-x;background-size:40px 16px;animation:twave 1.6s linear infinite}
+.qbar::after{content:"";position:absolute;left:0;right:0;top:0;height:45%;background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0));border-radius:99px}
+.qbar.low{background:linear-gradient(90deg,#d6982f,#d0453a);animation:slosh .5s ease-in-out infinite alternate}
+.qbar.low::before{animation-duration:.6s}
+@keyframes twave{to{background-position:40px 0}}
+@keyframes slosh{to{filter:brightness(1.15)}}
+/* answers and buttons: liquid ripple where you tap */
+.qopt{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;pointer-events:none;width:12px;height:12px;margin:-6px 0 0 -6px;background:radial-gradient(circle,rgba(47,132,125,.45),rgba(47,132,125,.15) 60%,transparent 70%);animation:ripple .75s var(--ease) forwards}
+.btn .rip{background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,.2) 60%,transparent 70%)}
+@keyframes ripple{to{transform:scale(40);opacity:0}}
+/* glassy score pills */
+.qhead span{background:rgba(255,255,255,.55);background:color-mix(in srgb,var(--card) 60%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),var(--sh-sm)}
+/* result: liquid-filled orb (level = % correct) */
+.liq{position:relative;width:150px;height:150px;margin:4px auto 10px;border-radius:50%;overflow:hidden;background:var(--tint);border:3px solid rgba(47,132,125,.35);box-shadow:inset 0 6px 18px rgba(16,40,38,.12),0 10px 26px rgba(16,40,38,.12);isolation:isolate}
+.liq-w{position:absolute;width:300px;height:300px;left:-75px;top:calc(100% - var(--lv));border-radius:42%;background:linear-gradient(#5fb5ae,#1f5f5b);animation:liqspin 7s linear infinite,liqrise 1.6s var(--ease) both;z-index:-1}
+.liq-w.w2{border-radius:38%;background:linear-gradient(#a7e0da,#5fb5ae);z-index:-2;margin-top:-7px;animation-duration:10s,1.6s;animation-direction:reverse,normal}
+.liq::after{content:"";position:absolute;left:18%;top:10%;width:30%;height:18%;border-radius:50%;background:rgba(255,255,255,.45);filter:blur(2px);transform:rotate(-25deg)}
+.liq b{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:2rem;font-weight:800;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+@keyframes liqspin{to{transform:rotate(360deg)}}
+@keyframes liqrise{from{top:100%}}
+/* ===== LIQUID EFFECTS (home) ===== */
+/* hero: layered waves flowing along the bottom */
+.hero{padding-bottom:84px!important}
+.hwave{position:absolute;left:0;right:0;bottom:0;height:72px;z-index:-1;pointer-events:none;overflow:hidden;animation:none!important}
+.hwave svg{position:absolute;bottom:0;left:0;width:200%;height:100%;animation:hflow 14s linear infinite}
+.hwave svg+svg{height:80%;animation-duration:9s;animation-direction:reverse}
+@keyframes hflow{to{transform:translateX(-50%)}}
+/* visitor count: glass pill */
+.vc-pill{display:inline-block;padding:4px 14px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+/* gold quiz banner: liquid gold rolling inside */
+.qban::before{content:"";position:absolute;left:0;right:0;bottom:0;height:60%;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Cpath d='M0 14 Q30 4 60 14 T120 14 V40 H0Z' fill='white' fill-opacity='.14'/%3E%3C/svg%3E") repeat-x bottom/120px 100%;animation:wave 3.2s linear infinite}
+.qban span{position:relative;z-index:1}
+@keyframes wave{to{background-position:120px 0}}
+/* app download: glass */
+.dlapp{position:relative;overflow:hidden;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+/* cards: ripple on tap */
+a.card,.gcard{overflow:hidden}
+.qban .rip,.dlapp .rip{background:radial-gradient(circle,rgba(255,255,255,.5),rgba(255,255,255,.18) 60%,transparent 70%)}
+@media(prefers-reduced-motion:reduce){.liq-w{top:calc(100% - var(--lv))!important}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1!important;transform:none!important}.sec.rv:after{transform:none!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -408,7 +485,7 @@ home(){
  return `<div class="hero"><div class="hero-logos"><img class="hero-logo" src="logo-anos.png" alt="Barangay Anos seal" onerror="this.remove()"><img class="hero-logo" src="logo-lupon.png" alt="Lupong Tagapamayapa seal" onerror="this.remove()"></div>
   <p><i>"Maka-Diyos, Maka-Tao, at Pantay na Hustisya"</i></p>
   <h1>Maligayang pagdating sa LuponConnect</h1>
-  <p>A digital knowledge portal of the Lupong Tagapamayapa of Barangay Anos—reliable information on Katarungang Pambarangay, dispute resolution and relevant laws.</p><div class="vc-pill">${visitText()}</div>${appBanner()}${quizBanner()}</div>
+  <p>A digital knowledge portal of the Lupong Tagapamayapa of Barangay Anos—reliable information on Katarungang Pambarangay, dispute resolution and relevant laws.</p><div class="vc-pill">${visitText()}</div>${appBanner()}${quizBanner()}<div class="hwave"><svg viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C150 8 150 52 300 30 S450 8 600 30 S750 52 900 30 S1050 8 1200 30 V60 H0Z" fill="rgba(255,255,255,.12)"/></svg><svg viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C150 14 150 46 300 30 S450 14 600 30 S750 46 900 30 S1050 14 1200 30 V60 H0Z" fill="rgba(226,166,77,.22)"/></svg></div></div>
   ${newsFeat(DB.news[0])}
   <h2 class="sec">Latest Updates</h2><div class="grid">${DB.news.slice(0,4).map(newsCard).join("")}</div>
   <h2 class="sec">Featured Ating Alamin</h2>${f.length?`<div class="grid">${f.map(artCard).join("")}</div>`:""}
@@ -488,7 +565,7 @@ subukan(){const q=QB&&QB.quiz;return `<h1>🎮 Subukan Mo</h1><p class="date" st
 tagapamayapa(){return ""},
 practice(){return ""},
 pahingahan(){return ""},
-privacy(){return `<h1>🔒 Privacy Notice</h1><p class="date">Alinsunod sa Data Privacy Act of 2012 (RA 10173) · Huling binago: Oktubre 30, 2026</p><div class="body">
+privacy(){return `<h1>🔒 Privacy Notice</h1><p class="date">Alinsunod sa Data Privacy Act of 2012 (RA 10173) · Huling binago: Disyembre 10, 2026</p><div class="body">
 <p>Mahalaga sa Lupong Tagapamayapa ng Barangay Anos ang inyong privacy. Ipinapaliwanag dito kung anong impormasyon ang kinokolekta ng LuponConnect, bakit, at ano ang inyong mga karapatan.</p>
 <h2>1. Sino ang may hawak ng impormasyon</h2>
 <p>Ang <b>Lupong Tagapamayapa ng Barangay Anos, Los Baños, Laguna</b>. Para sa mga tanong tungkol sa privacy, tumawag sa <b>0917 146 9167</b> o pumunta sa Barangay Hall.</p>
@@ -496,6 +573,7 @@ privacy(){return `<h1>🔒 Privacy Notice</h1><p class="date">Alinsunod sa Data 
 <ul>
 <li><b>Quiz at laro (Ikaw ang Tagapamayapa) para sa publiko:</b> palayaw, Purok o barangay, kategorya (optional), puntos, bilang ng tamang sagot, oras ng pagsagot, at kung nakapasa sa laro. Ginagamit ito para sa ranggo, Top 10, talaan ng mga nakapasa, at Mga Kampeon ng Buwan. <i>Makikita ng publiko ang palayaw, Purok o barangay, puntos, at kung nakapasa.</i></li>
 <li><b>Chess leaderboard (kung pipiliin ninyo):</b> palayaw, Purok o barangay, resulta ng laro, bilang ng galaw, at puntos. Isinusumite lamang ito kapag pinili ninyo. <i>Makikita ng publiko ang palayaw, Purok o barangay, at puntos.</i></li>
+<li><b>Barangay AIMS ID (para sa LuponConnect Challenge):</b> kapag ini-scan ang QR code ng inyong Barangay AIMS ID, <i>hindi namin binubuksan at hindi namin sine-save ang laman nito</i>. Sa inyong phone mismo ito ginagawang one-way na "fingerprint" (hash) na hindi na maibabalik sa orihinal, at iyon lang ang itinatago. Ginagamit ito para matiyak na isang laro lang bawat tao at para ma-verify ang mananalo. Makikita lamang ito ng mga awtorisadong staff.</li>
 <li><b>LuponConnect Challenge (may passkey):</b> pangalan, barangay, at puntos. Makikita ito ng mga may passkey at ng mga awtorisadong staff.</li>
 <li><b>Message box:</b> pangalan (optional), email, at ang inyong mensahe. Gagamitin lamang ito para tumugon sa inyo, at makikita lamang ng mga awtorisadong staff ng Lupon.</li>
 <li><b>Staff ng Lupon:</b> pangalan, email, at tungkulin ng mga may login sa admin, para mapamahalaan ang laman ng portal.</li>
@@ -568,7 +646,7 @@ function startTimer(){
   QT=setInterval(()=>{
     const left=Math.max(0,QS.deadline-performance.now());
     const bar=document.getElementById("qBar"),sec=document.getElementById("qSec");
-    if(bar)bar.style.width=(left/(LIM*1000)*100)+"%";
+    if(bar){bar.style.width=(left/(LIM*1000)*100)+"%";bar.classList.toggle("low",left<6000)}
     if(sec)sec.textContent=Math.ceil(left/1000);
     if(left<=0){stopTimer();submitAnswer(null)}
   },100);
@@ -608,33 +686,86 @@ function quizFb(){
 function quizResult(){
   if(QS.mode==="case")return caseResult();
   if(QS.mode==="private")return lupResult();
-  return `<h1>🎉 Tapos na!</h1><div class="card qres"><div class="big">${esc(QS.points)}</div><p>puntos · ${esc(QS.correct)} sa ${esc(QS.total)} ang tama</p><p>Salamat, <b>${esc(QS.nick)}</b> (${esc(QS.place)})!</p></div>`
+  return `<h1>🎉 Tapos na!</h1><div class="card qres">${liquid(QS.correct,QS.total)}<div class="big">${esc(QS.points)}</div><p>puntos · ${esc(QS.correct)} sa ${esc(QS.total)} ang tama</p><p>Salamat, <b>${esc(QS.nick)}</b> (${esc(QS.place)})!</p></div>`
    +boardHTML(QB&&QB.week,QS.nick,"🏅 Top 10 ngayong linggo")+`<p style="text-align:center;margin-top:10px">Hamunin ang kapitbahay mo!</p>`+shareBar("LuponConnect Quiz – kaya mo bang talunin ako?")+pahLink+`<p style="text-align:center"><a class="btn" href="#/">Bumalik sa Home</a></p>`;
 }
+/* ===== BARANGAY AIMS ID: QR scanner + one-way fingerprint (the ID itself is never stored) ===== */
+const AIMS_HEAD="jig;ÜÉ~Æ";
+// Normalize the header (phones may read its special characters differently). Returns null if not an AIMS ID.
+function aimsNorm(v){
+  v=String(v||"").trim();
+  if(v.startsWith(AIMS_HEAD))return v.length>AIMS_HEAD.length+4?v:null;
+  const m=v.match(/^jig;[^\x00-\x7F]{1,6}~[^\x00-\x7F]{1,3}/);
+  return m&&v.length>m[0].length+4?AIMS_HEAD+v.slice(m[0].length):null;
+}
+async function aimsHash(v){
+  const h=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v));
+  return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+let _jsqr=null;
+const loadJsQR=()=>_jsqr||(_jsqr=new Promise((ok,no)=>{if(window.jsQR)return ok();const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js";s.onload=ok;s.onerror=()=>no(new Error("jsQR"));document.head.appendChild(s)}));
+// Opens a camera scanner. Resolves with the QR text, or null if cancelled.
+function qrScan(){
+  return new Promise(resolve=>{
+    const ov=document.createElement("div");
+    ov.style.cssText="position:fixed;inset:0;z-index:99;background:rgba(8,20,20,.85);display:flex;align-items:center;justify-content:center;padding:16px";
+    ov.innerHTML=`<div style="background:#fff;color:#14232a;border-radius:20px;padding:18px;max-width:420px;width:100%;text-align:center;font-family:inherit">
+      <b style="font-size:1.05rem">📷 I-scan ang Barangay AIMS ID</b>
+      <p style="font-size:.85rem;color:#5b6a70;margin:6px 0 10px">Itapat ang QR code ng ID sa loob ng kahon.</p>
+      <div style="position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:1"><video playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
+      <div style="position:absolute;inset:18%;border:3px solid #e2a64d;border-radius:12px"></div></div>
+      <p class="qrst" style="font-size:.85rem;min-height:1.3em;margin:8px 0;color:#b3382c"></p>
+      <label style="display:inline-block;font-size:.85rem;color:#1f5f5b;text-decoration:underline;cursor:pointer;margin-bottom:10px">🖼️ Pumili na lang ng larawan ng QR<input type="file" accept="image/*" style="display:none"></label><br>
+      <button type="button" style="border:1px solid #ddd;background:#fff;border-radius:999px;padding:8px 20px;font:inherit;cursor:pointer">Kanselahin</button></div>`;
+    document.body.appendChild(ov);
+    const video=ov.querySelector("video"),st=ov.querySelector(".qrst"),cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
+    let stream=null,timer=null,over=false,det=null;
+    try{if("BarcodeDetector" in window)det=new BarcodeDetector({formats:["qr_code"]})}catch(e){det=null}
+    const done=v=>{if(over)return;over=true;clearInterval(timer);if(stream)stream.getTracks().forEach(t=>t.stop());ov.remove();resolve(v)};
+    const decode=async src=>{
+      if(det){try{const c=await det.detect(src);if(c&&c[0])return c[0].rawValue}catch(e){}}
+      await loadJsQR();
+      const w=src.videoWidth||src.width,h=src.videoHeight||src.height;if(!w||!h)return null;
+      cv.width=w;cv.height=h;cx.drawImage(src,0,0,w,h);
+      const r=window.jsQR(cx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"attemptBoth"});return r?r.data:null;
+    };
+    ov.querySelector("button").onclick=()=>done(null);
+    ov.querySelector("input").onchange=async e=>{const f=e.target.files[0];if(!f)return;st.textContent="Binabasa ang larawan…";
+      try{const bmp=await createImageBitmap(f),v=await decode(bmp);v?done(v):st.textContent="Walang nabasang QR code sa larawan. Subukan ulit."}catch(err){st.textContent="Hindi mabasa ang larawan."}};
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st.textContent="Hindi magamit ang camera dito. Pumili na lang ng larawan ng QR.";return}
+    navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}}).then(s=>{
+      if(over){s.getTracks().forEach(t=>t.stop());return}
+      stream=s;video.srcObject=s;video.play().catch(()=>{});
+      let busy=false;timer=setInterval(async()=>{if(busy||over||video.readyState<2)return;busy=true;try{const v=await decode(video);if(v)done(v)}catch(e){}busy=false},300);
+    }).catch(()=>{st.textContent="Hindi mabuksan ang camera. Payagan ang camera, o pumili na lang ng larawan ng QR."});
+  });
+}
+let LUP={aims:null};
 function lupIntro(){
   let prof={};try{prof=JSON.parse(lsGet("lc_lupon_prof")||"{}")}catch(e){}
   return `<h1>🏆 LuponConnect Challenge</h1><div class="card"><p>Bukas ito sa lahat ng may <b>passkey</b> na ibinigay ng Lupon. 10 tanong · ${LIM} segundo bawat tanong · parehong sistema ng puntos: 100 sa bawat tama at dagdag para sa bilis.</p></div>
-  <div class="card qform"><label for="lKey">Passkey</label><input id="lKey" autocomplete="off" autocapitalize="off" spellcheck="false">
-  <label for="lName">Pangalan</label><input id="lName" maxlength="40" autocomplete="name" value="${esc(prof.name||"")}">
-  <label for="lPlace">Barangay</label><input id="lPlace" maxlength="40" value="${esc(prof.place||"Barangay Anos")}">
-  <p class="mnote">Ang inyong pangalan at puntos ay makikita ng mga may passkey. <b>Huwag lumipat ng tab o app habang may tanong.</b> Tuloy ang oras kahit umalis ka. Kapag hindi ka nakabalik sa loob ng 10 segundo, mali na ang tanong na iyon. Puwede mong ituloy ang laro gamit ang parehong pangalan. <a href="#/privacy">Privacy Notice</a></p>
+  <div class="card qform"><label>1. Barangay AIMS ID</label><p class="mnote" style="margin-top:0">I-scan ang QR code ng inyong Barangay AIMS ID. Hindi namin binubuksan o sine-save ang laman nito; isang one-way na "fingerprint" lang ang itinatago para ma-verify ang mananalo. <a href="#/privacy">Privacy Notice</a></p><p style="margin:6px 0"><button type="button" class="btn s" id="lScan" style="cursor:pointer">📷 I-scan ang ID</button> <span id="lIdSt" class="mnote">${LUP.aims?"✅ Na-scan na ang ID":""}</span></p>
+  <label for="lKey">2. Passkey</label><input id="lKey" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <label for="lName">3. Alyas</label><input id="lName" maxlength="40" autocomplete="name" value="${esc(prof.name||"")}">
+  <label for="lPlace">4. Barangay</label><input id="lPlace" maxlength="40" value="${esc(prof.place||"Barangay Anos")}">
+  <p class="mnote">Ang inyong alyas at puntos ay makikita ng mga may passkey. Isang laro lang bawat ID at bawat alyas. <b>Huwag lumipat ng tab o app habang may tanong.</b> Tuloy ang oras kahit umalis ka. Kapag hindi ka nakabalik sa loob ng 10 segundo, mali na ang tanong na iyon. Puwede mong ituloy ang laro gamit ang parehong pangalan. <a href="#/privacy">Privacy Notice</a></p>
   <p><button class="btn" id="lGo" style="border:0;cursor:pointer">▶ Simulan ang Quiz</button> <span id="qMsg" class="qmsg"></span></p></div>
   <p style="text-align:center;margin-top:12px"><a href="#/subukan">← Bumalik sa Subukan Mo</a></p>`;
 }
 function lupResult(){
-  return `<h1>🎉 Tapos na!</h1><div class="card qres"><div class="big">${esc(QS.points)}</div><p>puntos · ${esc(QS.correct)} sa ${esc(QS.total)} ang tama</p><p>Salamat, <b>${esc(QS.nick)}</b>!</p></div>`
+  return `<h1>🎉 Tapos na!</h1><div class="card qres">${liquid(QS.correct,QS.total)}<div class="big">${esc(QS.points)}</div><p>puntos · ${esc(QS.correct)} sa ${esc(QS.total)} ang tama</p><p>Salamat, <b>${esc(QS.nick)}</b>!</p></div>`
    +boardHTML(QS.pboard,QS.nick,"🏅 Resulta ng Challenge")+`<p style="text-align:center;margin-top:12px"><a class="btn" href="#/">Bumalik sa Home</a></p>`;
 }
 async function lupStart(){
   const $=id=>document.getElementById(id),msg=$("qMsg"),key=$("lKey").value.trim(),name=$("lName").value.trim(),place=$("lPlace").value.trim();
   if(key.length<4)return msg.textContent="Ilagay po ang passkey.";
-  if(!/^[A-Za-zÀ-ÿ0-9 _.,-]{2,40}$/.test(name))return msg.textContent="Pangalan: 2–40 letra o numero lang po.";
+  if(!/^[A-Za-zÀ-ÿ0-9 _.,-]{2,40}$/.test(name))return msg.textContent="Alyas: 2–40 letra o numero lang po.";
   if(place.length<2)return msg.textContent="Ilagay po ang inyong barangay.";
   $("lGo").disabled=true;msg.textContent="Sandali lang…";
-  const {data,error}=await sb.rpc("quiz_start_private",{p_passkey:key,p_name:name,p_place:place});
+  const {data,error}=await sb.rpc("quiz_start_private_aims",{p_passkey:key,p_name:name,p_place:place,p_aims:LUP.aims});
   $("lGo").disabled=false;
   if(error||!data)return msg.textContent="Hindi makapagsimula. Pakisubukan ulit.";
-  if(data.error)return msg.textContent=({badkey:"Maling passkey, o wala pang bukas na quiz para dito.",locked:"Masyadong maraming maling subok. Subukan ulit pagkalipas ng isang oras.",invalid:"Pakisuri po ang pangalan at barangay.",taken:"Nakalaro na ang pangalang ito sa quiz na ito.",no_quiz:"Walang tanong ang quiz na ito."})[data.error]||"Hindi makapagsimula.";
+  if(data.error)return msg.textContent=({no_aims:"I-scan muna po ang inyong Barangay AIMS ID (Hakbang 1).",bad_aims:"May problema sa na-scan na ID. I-scan ulit po.",aims_used:"Nagamit na ang AIMS ID na ito sa quiz na ito.",name_used:"Ang alyas na ito ay nagsimula gamit ang ibang AIMS ID. Gumamit ng sariling alyas.",badkey:"Maling passkey, o wala pang bukas na quiz para dito.",locked:"Masyadong maraming maling subok. Subukan ulit pagkalipas ng isang oras.",invalid:"Pakisuri po ang pangalan at barangay.",taken:"Nakalaro na ang pangalang ito sa quiz na ito.",no_quiz:"Walang tanong ang quiz na ito."})[data.error]||"Hindi makapagsimula.";
   lsSet("lc_lupon_prof",JSON.stringify({name,place}));
   QS={step:"play",mode:"private",key,attempt:data.attempt,total:data.total,title:data.title,nick:name,place,pos:data.next,points:data.points||0,correct:data.correct||0,busy:false};
   loadQuestion();
@@ -649,7 +780,10 @@ function quizRender(){
 }
 function quizBind(){
   const $=id=>document.getElementById(id),s=QS.step;
-  if(s==="intro"){const pl=$("qPlace"),ot=$("qOther");if(pl)pl.onchange=()=>{ot.hidden=pl.value!=="Ibang Barangay"};const go=$("qGo");if(go)go.onclick=quizStart;const lg=$("lGo");if(lg)lg.onclick=lupStart}
+  if(s==="intro"){const pl=$("qPlace"),ot=$("qOther");if(pl)pl.onchange=()=>{ot.hidden=pl.value!=="Ibang Barangay"};const go=$("qGo");if(go)go.onclick=quizStart;const lg=$("lGo");if(lg)lg.onclick=lupStart;
+    const ls=$("lScan");if(ls)ls.onclick=async()=>{const v=await qrScan();if(v==null)return;const n=aimsNorm(v),st=$("lIdSt");
+      if(!n){LUP.aims=null;st.textContent="❌ Hindi ito Barangay AIMS ID. I-scan ang QR sa inyong AIMS ID.";return}
+      try{LUP.aims=await aimsHash(n);st.textContent="✅ Na-scan na ang ID"}catch(e){st.textContent="❌ Hindi ma-proseso ang ID sa browser na ito."}}}
   if(s==="play")document.querySelectorAll(".qopt").forEach(b=>b.onclick=()=>submitAnswer(+b.dataset.i));
   if(s==="fb"&&$("qNext"))$("qNext").onclick=quizNext;
   if($("qRetry"))$("qRetry").onclick=()=>{QS={step:"intro",mode:QS.mode};quizRender()};
@@ -1177,7 +1311,7 @@ function gStaticHTML(){
   const head=`<p class="crumb"><a href="#/tagapamayapa" id="gMenu">← Iba pang kaso</a></p><h2 style="margin-top:4px">${g.icon} ${esc(g.title)}</h2><div class="gscene">${gScene(g.scene)}</div><div class="card"><p>${esc(g.intro)}</p></div>`;
   if(GM.i>=n){
     const max=n*100,ratio=GM.pts/max,stars=ratio>=0.9?3:ratio>=0.6?2:1;
-    return head+`<div class="card qres"><div style="font-size:2rem">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div><div class="big">${GM.pts}</div><p>puntos mula sa ${max}</p><p>${stars===3?"Magaling! Tunay kang tagapamayapa.":stars===2?"Magaling! Konting pag-aaral pa.":"Ayos lang! Basahin ang mga paliwanag at subukan ulit."}</p></div>
+    return head+`<div class="card qres"><div style="font-size:2rem">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>${liquid(GM.pts/100,n)}<div class="big">${GM.pts}</div><p>puntos mula sa ${max}</p><p>${stars===3?"Magaling! Tunay kang tagapamayapa.":stars===2?"Magaling! Konting pag-aaral pa.":"Ayos lang! Basahin ang mga paliwanag at subukan ulit."}</p></div>
     <div class="card"><b>📘 Mga natutunan</b><ul style="margin:8px 0 0 18px">${g.steps.map(s=>`<li style="margin-bottom:6px">${esc(s.why)}</li>`).join("")}</ul>
     <p style="margin-top:8px">${g.learn.map(sl=>`<a href="${esc(location.pathname)}#/alamin/${esc(sl)}" target="_blank" rel="noopener">📚 Ating Alamin</a>`).slice(0,2).join(" · ")}</p></div>
     <p style="text-align:center"><button class="btn" id="gAgain" style="border:0;cursor:pointer">↻ Ulitin</button> <a class="btn s" href="#/tagapamayapa" id="gMenu2" style="background:#fff;color:var(--ink);border:1px solid var(--line)">Ibang kaso</a></p>`;
@@ -1253,7 +1387,7 @@ const caseHead=()=>`<div class="gscene">${gScene(QS.scene)}</div><details class=
 function caseResult(){
   const passed=QS.correct*100>=QS.passPct*QS.total;
   const rows=QS.cboard&&QS.cboard.rows?QS.cboard.rows.map(r=>({...r,points:r.points+(r.passed?" ✅":"")})):[];
-  return `<h1>🧩 ${esc(QS.caseTitle)}</h1><div class="card qres"><div style="font-size:2.4rem">${passed?"✅":"📘"}</div><div class="big">${esc(QS.points)}</div><p>puntos · ${esc(QS.correct)} sa ${esc(QS.total)} ang tama</p>
+  return `<h1>🧩 ${esc(QS.caseTitle)}</h1><div class="card qres"><div style="font-size:2.4rem">${passed?"✅":"📘"}</div>${liquid(QS.correct,QS.total)}<div class="big">${esc(QS.points)}</div><p>puntos · ${esc(QS.correct)} sa ${esc(QS.total)} ang tama</p>
   <p><b>${passed?"NAKAPASA ka! Magaling, "+esc(QS.nick)+"!":"Hindi pa nakapasa ("+esc(QS.passPct)+"% ang kailangan). Basahin ang mga paliwanag at subukan ang ibang kaso."}</b></p></div>`
    +boardHTML(rows,QS.nick,"🏅 Top 10 at mga nakapasa ✅")+(QS.cboard&&QS.cboard.players!=null?`<p class="date" style="text-align:center">${esc(QS.cboard.passers)} ang nakapasa sa ${esc(QS.cboard.players)} na nakakumpleto.</p>`:"")
    +`<p style="text-align:center;margin-top:12px"><a class="btn" href="#/tagapamayapa" id="cBack">Ibang kaso</a></p>`;
@@ -1278,7 +1412,7 @@ function prResume(){const s=prSaved();if(!s)return prNew();Object.assign(PR,{ids
 function prQ(){
   PR.q=PR.pool.find(x=>x.id===PR.ids[PR.i]);PR.order=gShuffle(4);PR.fb=null;PR.step="play";PR.dl=performance.now()+LIM*1000;prRender();prStop();
   PRT=setInterval(()=>{const left=Math.max(0,PR.dl-performance.now()),bar=document.getElementById("pBar"),sec=document.getElementById("pSec");
-    if(bar)bar.style.width=(left/(LIM*1000)*100)+"%";if(sec)sec.textContent=Math.ceil(left/1000);if(left<=0){prStop();prAnswer(null)}},100);
+    if(bar){bar.style.width=(left/(LIM*1000)*100)+"%";bar.classList.toggle("low",left<6000)}if(sec)sec.textContent=Math.ceil(left/1000);if(left<=0){prStop();prAnswer(null)}},100);
 }
 function prAnswer(k){
   if(PR.step!=="play")return;prStop();
@@ -1298,7 +1432,7 @@ function prHTML(){
     return head+qh()+`<div class="card"><h3>${esc(q.question)}</h3><div class="qopts">${PR.order.map((k,j)=>`<button class="qopt${k===ci?" good":(k===f.k?" bad":"")}" disabled>${"ABCD"[j]}. ${esc(o[k])}</button>`).join("")}</div></div>
     <div class="card"><b>${f.k==null?"⏰ Naubos ang oras!":f.ok?"✅ Tama! +"+f.pts+" puntos":"❌ Mali po."}</b>${q.explanation?`<p style="margin-top:8px">${esc(q.explanation)}</p>`:""}${q.article_slug?`<p><a href="${esc(location.pathname)}#/alamin/${esc(q.article_slug)}" target="_blank" rel="noopener">📚 Basahin pa sa Ating Alamin</a></p>`:""}
     <p style="margin-top:12px"><button class="btn" id="pNext" style="border:0;cursor:pointer">${PR.i>=n?"Tingnan ang resulta →":"Susunod →"}</button></p></div>`}
-  if(PR.step==="result")return head+`<div class="card qres"><div class="big">${PR.pts}</div><p>puntos · ${PR.cor} sa ${n} ang tama</p><p>${PR.cor>=n*0.8?"Magaling! Handa ka na sa Challenge! 🏆":PR.cor>=n*0.5?"Magaling! Kaunting ensayo pa.":"Ayos lang! Basahin ang mga paliwanag at subukan ulit."}</p></div>
+  if(PR.step==="result")return head+`<div class="card qres">${liquid(PR.cor,n)}<div class="big">${PR.pts}</div><p>puntos · ${PR.cor} sa ${n} ang tama</p><p>${PR.cor>=n*0.8?"Magaling! Handa ka na sa Challenge! 🏆":PR.cor>=n*0.5?"Magaling! Kaunting ensayo pa.":"Ayos lang! Basahin ang mga paliwanag at subukan ulit."}</p></div>
     <p style="text-align:center"><button class="btn" id="pNew" style="border:0;cursor:pointer">↻ Bagong set ng tanong</button></p>`+back;
   const s=prSaved();
   return head+`<div class="card"><span class="tag">Practice</span><h3>Mag-ensayo bago sumabak!</h3><p>Hanggang 10 random na tanong · ${LIM} segundo bawat tanong · parehong sistema ng puntos tulad ng Quiz ng Linggo. Ipinapakita ang tamang sagot at paliwanag pagkatapos ng bawat tanong.</p><p class="date" style="margin-top:6px">Hindi ito nire-record at walang ranggo. Puwede kang umalis at bumalik para ituloy.</p></div>
@@ -1318,6 +1452,24 @@ function prEnter(){
   prRender();
 }
 /* ===== ROUTER ===== */
+/* ===== MOTION: page fade + reveal on scroll ===== */
+const RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+let LAST_ANIM=null,REV=null;
+function animateIn(){
+  if(RM||location.hash===LAST_ANIM)return;LAST_ANIM=location.hash;
+  const app=document.getElementById("app");app.classList.remove("pg");void app.offsetWidth;app.classList.add("pg");
+  if(!("IntersectionObserver" in window))return;
+  if(REV)REV.disconnect();
+  REV=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");REV.unobserve(e.target)}}),{rootMargin:"0px 0px -40px 0px",threshold:.08});
+  let i=0;app.querySelectorAll(".sec,.grid>.card,.grid>.gcard,.newsfeat,.board>.brow,details,.body>h2").forEach(el=>{
+    el.classList.add("rv");el.style.transitionDelay=((i++%6)*70)+"ms";REV.observe(el)});
+}
+(function(){const h=document.querySelector("header");let t=false;
+  addEventListener("scroll",()=>{if(t)return;t=true;requestAnimationFrame(()=>{h.classList.toggle("scrolled",scrollY>8);t=false})},{passive:true})})();
+/* liquid orb for result screens: level = share of correct answers */
+const liquid=(c,t)=>{const p=t?Math.round(Math.max(0,Math.min(1,c/t))*100):0,lv=Math.max(6,Math.min(96,p));return `<div class="liq" style="--lv:${lv}%"><div class="liq-w"></div><div class="liq-w w2"></div><b>${p}%</b></div>`};
+document.addEventListener("pointerdown",e=>{if(RM)return;const el=e.target.closest(".qopt:not(:disabled),.btn,a.card,.gcard,.qban,.dlapp");if(!el)return;
+  const r=el.getBoundingClientRect(),d=document.createElement("span");d.className="rip";d.style.left=(e.clientX-r.left)+"px";d.style.top=(e.clientY-r.top)+"px";el.appendChild(d);setTimeout(()=>d.remove(),800)});
 function route(){
   const [,p="",id]=(location.hash||"#/").slice(1).split("/");
   if(p!=="quiz"&&p!=="lupon"&&p!=="tagapamayapa")stopTimer();
@@ -1343,6 +1495,7 @@ function route(){
   if(q)q.oninput=()=>{const t=q.value.toLowerCase();
     document.getElementById("list").innerHTML=DB.articles.filter(a=>(a.title+a.summary+a.body).toLowerCase().includes(t)).map(artCard).join("")||"<p>No results.</p>"};
   window.scrollTo(0,0);
+  animateIn();
 }
 const nav=document.getElementById("nav"),bg=document.getElementById("burger");
 bg.onclick=()=>{const o=nav.classList.toggle("open");bg.textContent=o?"✕":"☰";bg.setAttribute("aria-expanded",o)};
