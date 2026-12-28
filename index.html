@@ -263,6 +263,37 @@ footer a{color:#f2c879}
   header .wrap{max-width:1400px}
   .hright{display:block;position:sticky;top:94px;max-height:calc(100vh - 110px);overflow:auto;scrollbar-width:thin}
 }
+/* ===== ANDROID APP: easier to notice ===== */
+/* hero button: solid white, two lines, soft pulse ring */
+.dlapp{background:#fff!important;color:var(--brand)!important;border:0!important;text-shadow:none;padding:12px 18px 11px;box-shadow:0 8px 22px rgba(0,0,0,.25);animation:appPulse 2.6s ease-out infinite}
+.dlapp .dl1{display:block;font-weight:800;font-size:1rem}
+.dlapp .dl2{display:block;font-weight:500;font-size:.78rem;color:var(--mute);margin-top:2px}
+.dlapp:hover{background:#fff!important;transform:translateY(-2px)}
+.dlapp.upd{background:var(--gold)!important;color:#fff!important}
+@keyframes appPulse{0%{box-shadow:0 8px 22px rgba(0,0,0,.25),0 0 0 0 rgba(255,255,255,.55)}70%,100%{box-shadow:0 8px 22px rgba(0,0,0,.25),0 0 0 14px rgba(255,255,255,0)}}
+nav a.navapp{background:var(--gold);color:#fff;opacity:1;box-shadow:0 4px 14px rgba(180,116,26,.3)}
+nav a.navapp:hover{background:var(--gold);filter:brightness(1.06)}
+@media(max-width:1180px){nav a.navapp{text-align:center;margin-top:6px}}
+/* desktop right pane: app card with QR for phones */
+.appcard{text-align:center;padding:18px 16px!important;background:linear-gradient(160deg,#0f2f2d,#1f5f5b)!important;color:#e9f3f1;border:0!important}
+.appcard h2{color:#fff!important;padding:0!important}
+.appcard p{font-size:.84rem;color:#cfe1de;margin:4px 0 12px}
+.appcard .btn{width:100%}
+.appqr{background:#fff;border-radius:12px;padding:8px;width:136px;height:136px;margin:12px auto 6px;display:grid;place-items:center}
+.appqr svg{width:100%;height:100%;display:block}
+.appqr:empty{display:none}
+.appcard small{display:block;font-size:.72rem;color:#a9c4c0}
+/* phones: bottom app bar (hidden during games and inside the app) */
+#appBar{position:fixed;left:10px;right:10px;bottom:10px;z-index:16;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:16px;background:rgba(15,47,45,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.3);animation:barIn .5s var(--ease) both}
+#appBar[hidden]{display:none}
+#appBar .abt{flex:1;font-size:.86rem;line-height:1.3}#appBar .abt b{display:block;font-size:.92rem}
+#appBar .btn{padding:8px 14px;font-size:.85rem;white-space:nowrap}
+#appBar .abx{border:0;background:transparent;color:#cfe1de;font-size:1rem;padding:6px;cursor:pointer}
+body.has-appbar .fab{bottom:92px}
+body.gameroute #appBar{display:none}
+body.gameroute.has-appbar .fab{bottom:22px}
+@keyframes barIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@media(min-width:1024px){#appBar{display:none!important}body.has-appbar .fab{bottom:22px}}
 /* ===== MOTION (modern, subtle; turned off for "reduce motion" users) ===== */
 :root{--ease:cubic-bezier(.2,.7,.2,1)}
 header{transition:box-shadow .3s var(--ease),background .3s}
@@ -366,10 +397,11 @@ a.card,.gcard{overflow:hidden}
       <h4>Contact</h4>
       <p>Barangay Number: <a href="tel:09171469167">0917 146 9167</a></p>
       <p><a href="#/contact">Contact page →</a></p>
+      <p>📱 <a href="https://github.com/barangayanoslupon-dot/luponconnect-android/releases/latest/download/LuponConnect.apk">I-download ang Android App</a></p>
       <div id="appv" class="appv"></div>
     </div>
   </div>
-  <div class="fine">Developed by: Daniel "Jigs" L. Garcia (Lupon Clerk)<br>LuponConnect · For general information only; not legal advice.<br>Sangguniang Barangay ng Anos · 2026 · All Rights Reserved.<br><a href="#/privacy" style="color:#f2c879">Privacy Notice</a></div>
+  <div class="fine">Developed by: Daniel "Jigs" L. Garcia (Lupon Clerk)<br>LuponConnect · For general information only; not legal advice.<br>Sangguniang Barangay ng Anos · 2026–2027 · All Rights Reserved.<br><a href="#/privacy" style="color:#f2c879">Privacy Notice</a></div>
 </div></footer>
 <button class="fab" id="fbBtn" aria-label="Mag-iwan ng mensahe" title="Mag-iwan ng mensahe" hidden>💬</button>
 <div class="modal" id="fbModal" hidden><div class="mbox" role="dialog" aria-modal="true" aria-labelledby="fbT">
@@ -513,6 +545,23 @@ const newsFeat=n=>{
   const clipped=out.length<paras.length;
   return `<article class="newsfeat"><h2 class="sec" style="margin-top:0">📢 Latest News</h2>${img(n.image,"hero-img")}<span class="tag">${esc(n.category||"Update")}</span><h2 class="nf-t">${esc(n.title)}</h2><div class="date">${fmt(n.created_at)}</div><div class="body">${rich(out.join("\n\n"))}</div><p><a class="btn" href="#/news/${esc(n.id)}">${clipped?"Basahin ang buong balita →":"Buksan ang balita →"}</a></p></article>`};
 const updatesPane=()=>`<div class="card"><h2>📢 Latest Updates</h2><div class="ulist">${DB.news.slice(0,8).map(n=>`<a href="#/news/${esc(n.id)}">${n.image?`<img src="${esc(n.image)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=uph>📰</span>'">`:`<span class="uph">📰</span>`}<span class="utx"><span class="ut">${esc(n.title)}</span><span class="um">${n.created_at?new Date(n.created_at).toLocaleDateString("en-PH",{month:"short",day:"numeric"})+" · ":""}<b>${esc(n.category||"Update")}</b></span></span></a>`).join("")||'<p class="date" style="padding:0 10px">Wala pang balita.</p>'}</div><a class="more" href="#/news">Tingnan lahat ng balita →</a></div>`;
+const canApp=()=>!!CONFIG.appRepo&&!APP_UA&&!/iPhone|iPad|iPod/i.test(navigator.userAgent);
+const appCard=()=>canApp()?`<div class="card appcard"><h2>📱 LuponConnect App</h2><p>Balita, quiz at notification, nasa phone mo na. Para sa Android, libre!</p><a class="btn" href="${esc(APK_URL())}">⬇️ I-download ang App</a><div class="appqr" id="appQR"></div><small>I-scan ang QR gamit ang Android phone para i-download doon.</small></div>`:"";
+let _qrlib=null;
+function appQR(){
+  const el=document.getElementById("appQR");if(!el||el.firstChild)return;
+  _qrlib=_qrlib||new Promise((ok,no)=>{if(window.qrcode)return ok();const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+  _qrlib.then(()=>{const q=qrcode(0,"M");q.addData(APK_URL());q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}).catch(()=>{el.remove()});
+}
+function appBarInit(){
+  if(!canApp())return;
+  let x=0;try{x=+localStorage.getItem("lc_appbar_x")||0}catch(e){}
+  if(Date.now()-x<7*864e5)return;  // closed less than 7 days ago
+  const b=document.createElement("div");b.id="appBar";
+  b.innerHTML=`<span class="abt"><b>📱 May LuponConnect App na!</b>Para sa Android, libre.</span><a class="btn" href="${esc(APK_URL())}">I-download</a><button class="abx" aria-label="Isara">✕</button>`;
+  document.body.appendChild(b);document.body.classList.add("has-appbar");
+  b.querySelector(".abx").onclick=()=>{b.remove();document.body.classList.remove("has-appbar");try{localStorage.setItem("lc_appbar_x",Date.now())}catch(e){}};
+}
 const playPane=()=>{const q=QB&&QB.quiz,wk=(QB&&QB.week)||[];
   const it=(h,ic,t,d)=>`<a href="${h}"><span class="uph g">${ic}</span><span class="utx"><span class="ut">${t}</span><span class="ud">${d}</span></span></a>`;
   return `<div class="card"><h2>🎮 Subukan Mo</h2><div class="ulist">
@@ -534,7 +583,7 @@ home(){
   <div class="hide-d"><h2 class="sec">Latest Updates</h2><div class="grid">${DB.news.slice(0,4).map(newsCard).join("")}</div></div>
   <h2 class="sec">Featured Ating Alamin</h2>${f.length?`<div class="grid">${f.map(artCard).join("")}</div>`:""}
   ${quizHome()}<h2 class="sec">Quick Links</h2><div class="grid">
-   ${NAV.slice(1).map(([h,l])=>`<a class="card" href="${h}"><h3>${l}</h3></a>`).join("")}</div></div><aside class="hright">${playPane()}</aside></div>`;
+   ${NAV.slice(1).map(([h,l])=>`<a class="card" href="${h}"><h3>${l}</h3></a>`).join("")}</div></div><aside class="hright">${appCard()}${playPane()}</aside></div>`;
 },
 news(){return `<h1>📢 News &amp; Updates</h1><p class="date">Lupon activities · Training highlights · Community announcements · Legal and policy updates</p>
   <div class="grid">${DB.news.map(newsCard).join("")}</div>`},
@@ -1217,7 +1266,7 @@ const appBanner=()=>{
   if(!CONFIG.appRepo)return "";
   if(APP_UA)return (APP_LATEST&&verNewer(APP_LATEST,APP_UA))?`<a class="dlapp upd" href="${esc(APK_URL())}">🔄 May bagong bersyon ng app (${esc(APP_LATEST)}). I-download</a>`:"";
   if(/iPhone|iPad|iPod/i.test(navigator.userAgent))return "";
-  return `<a class="dlapp" href="${esc(APK_URL())}">📱 I-download ang LuponConnect App para sa Android</a>`;
+  return `<a class="dlapp" href="${esc(APK_URL())}"><span class="dl1">📱 I-download ang LuponConnect App</span><span class="dl2">Para sa Android · Libre · May notification sa balita at quiz</span></a>`;
 };
 function initApp(){
   if(!APP_UA)return;
@@ -1522,7 +1571,7 @@ function route(){
   if(p==="")h=V.home();else if(p==="alamin")h=id?V.article(id):V.alamin();
   else if(p==="laws")h=id?V.law(id):V.laws();else if(p==="news"&&id)h=V.post(id);else h=(V[p]&&p!=="nf")?V[p]():V.nf();
   document.getElementById("app").innerHTML=h;
-  document.getElementById("nav").innerHTML=NAV.map(([href,l])=>`<a href="${href}" class="${("#/"+(["quiz","lupon","pahingahan","tagapamayapa","practice"].includes(p)?"subukan":p))===href||(href==="#/"&&!p)?"on":""}">${l}</a>`).join("");
+  document.getElementById("nav").innerHTML=NAV.map(([href,l])=>`<a href="${href}" class="${("#/"+(["quiz","lupon","pahingahan","tagapamayapa","practice"].includes(p)?"subukan":p))===href||(href==="#/"&&!p)?"on":""}">${l}</a>`).join("")+(canApp()?`<a class="navapp" href="${esc(APK_URL())}">📱 App</a>`:"");
   document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);b.textContent="Copied ✔"}catch(e){prompt("Copy this link:",location.href)}});
   if(navigator.share)document.querySelectorAll("[data-native]").forEach(b=>{b.hidden=false;b.onclick=()=>navigator.share({title:document.title,url:location.href}).catch(()=>{})});
   document.querySelectorAll("[data-like]").forEach(b=>b.onclick=async()=>{
@@ -1539,6 +1588,8 @@ function route(){
   if(q)q.oninput=()=>{const t=q.value.toLowerCase();
     document.getElementById("list").innerHTML=DB.articles.filter(a=>(a.title+a.summary+a.body).toLowerCase().includes(t)).map(artCard).join("")||"<p>No results.</p>"};
   window.scrollTo(0,0);
+  document.body.classList.toggle("gameroute",["quiz","lupon","tagapamayapa","practice","pahingahan"].includes(p));
+  appQR();
   animateIn();
 }
 const nav=document.getElementById("nav"),bg=document.getElementById("burger");
@@ -1575,6 +1626,8 @@ route();
 loadRemote().then(route);
 initStats();
 initApp();
+appBarInit();
+if(!canApp())document.querySelectorAll('footer a[href$=".apk"]').forEach(a=>a.closest("p").remove());
 loadBoard().then(()=>{if(!inGame())route()});
 </script>
 </body>
